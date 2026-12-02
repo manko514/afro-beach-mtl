@@ -103,7 +103,10 @@ export function HeroSlider({
       role="region"
       aria-roledescription="carousel"
       aria-label="Afro Beach MTL Africa"
-      className="relative isolate"
+      // A hairline right around the hero — slides and controls together — so
+      // it reads as one panel rather than two things that happen to be
+      // stacked. Petrol, because the pale border disappears against teal.
+      className="relative isolate border border-petrol"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
