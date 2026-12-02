@@ -42,6 +42,11 @@
   --radius-button: 6px;
   --radius-card: 4px;
 
+  /* One height for the whole top of the page: the intro film, the headline
+     slide and the artwork slide all take it, so nothing below moves when one
+     hands over to the next. */
+  --hero-height: clamp(26rem, 72vh, 44rem);
+
   /* Mobile gutter. Widened per breakpoint in the base layer below. */
   --spacing-gutter: 1.25rem;
 }

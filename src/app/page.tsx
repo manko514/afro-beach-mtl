@@ -10,10 +10,9 @@ import { SiteHeader } from '@/components/site/SiteHeader';
 import { ReserveButton, TicketsButton, ViewPackageButton } from '@/components/site/Buttons';
 import { BrowsablePlan } from '@/components/site/BrowsablePlan';
 import { Photo } from '@/components/media/Photo';
-import { HeroSlider } from '@/components/site/HeroSlider';
+import { HeroIntro } from '@/components/site/HeroIntro';
 import { SideBannerCards, SideBannerRail } from '@/components/site/SideBanner';
 import { HowToBuy } from '@/components/site/HowToBuy';
-import { HeroVideo } from '@/components/site/HeroVideo';
 import { SIDE_BANNER_ROTATION } from '@/lib/content/side-banners';
 import { Logo } from '@/components/site/Logo';
 import { Accordion } from '@/components/ui/Accordion';
@@ -60,9 +59,11 @@ export default async function HomePage() {
   const publishable = event.gallery.filter(
     (item) => item.asset.status === 'APPROVED' && item.asset.url,
   );
-  // The hero is the trailer now, so the venue section simply takes the first
-  // photograph we are allowed to publish.
-  const venueLead = publishable[0] ?? null;
+  const heroPhoto = publishable[0]?.asset ?? null;
+  // The venue section takes the next one along, so the hero's photograph is
+  // not repeated halfway down the page.
+  const venueLead =
+    publishable.find((item) => item.asset.key !== heroPhoto?.key) ?? publishable[0] ?? null;
 
   // The promotions either side of the page, and the same ones as cards where
   // a rail will not fit.
@@ -85,6 +86,7 @@ export default async function HomePage() {
     ) : (
       <PhotographSlide
         key="venue-photograph"
+        asset={heroPhoto}
         eventDate={eventDate}
         venueName={event.venueName}
         venueCity={event.venueCity}
@@ -196,7 +198,12 @@ export default async function HomePage() {
               HeroSlider renders it on its own with no controls at all.
             */}
             <section id="home">
-              <HeroSlider labels={heroLabels} slides={heroSlides} />
+              <HeroIntro
+                src="/media/afro-beach-mtl-africa.mp4"
+                poster="/media/afro-beach-mtl-africa-poster.webp"
+                labels={heroLabels}
+                slides={heroSlides}
+              />
             </section>
 
             {/* ------------------------------------------------ experience */}
@@ -756,55 +763,57 @@ function ArtistLinks({
 }
 
 /**
- * The top of the page: the organisers' trailer across the full width, with
- * the event and the two actions in a band beneath it.
- *
- * Nothing is printed over the video. The reel carries its own titles, and a
- * second set of type on top of them would be two headlines saying the same
- * thing — the same reason the key artwork is never overprinted either.
+ * The hero the film hands over to: the event in words on sea teal, the venue
+ * in a photograph beside it. It takes the same height as the film, so the
+ * page does not move when one replaces the other.
  */
 function PhotographSlide({
+  asset,
   eventDate,
   venueName,
   venueCity,
   venueCountry,
 }: {
+  asset: PublicAsset | null;
   eventDate: string;
   venueName: string;
   venueCity: string;
   venueCountry: string;
 }) {
   return (
-    <div className="bg-teal">
-      <HeroVideo
-        src="/media/afro-beach-mtl-africa.mp4"
-        poster="/media/afro-beach-mtl-africa-poster.webp"
-        label="Watch the Afro Beach MTL Africa trailer"
-      />
-
-      <div className="shell py-8 lg:py-10">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+    <div className="flex items-center bg-teal" style={{ minHeight: 'var(--hero-height)' }}>
+      <div className="shell py-12">
+        <div className="grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-petrol">
               {eventDate} &middot; {venueCity}, {venueCountry}
             </p>
-            <h1 className="display mt-3 text-[2rem] text-petrol sm:text-[2.75rem] lg:text-[3.25rem]">
+            <h1 className="display mt-5 max-w-[13ch] text-[2.5rem] text-petrol sm:text-[3.25rem] lg:text-[4rem]">
               From Montreal to the Motherland.
             </h1>
-            <p className="mt-3 max-w-[48ch] text-base leading-relaxed text-petrol">
+            <div className="rule-accent mt-7" />
+            <p className="mt-6 max-w-[34ch] text-base leading-relaxed text-petrol">
               An international beach experience at {venueName}.
             </p>
+            {/* Full width on a phone: two content-sized buttons stacked read
+                as a mistake rather than a pair. */}
+            <div className="mt-8 flex max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row">
+              <TicketsButton className="btn btn-primary w-full px-8 sm:w-auto">
+                Get your tickets
+              </TicketsButton>
+              <ReserveButton className="btn btn-quiet w-full px-8 sm:w-auto">
+                Reserve a booth
+              </ReserveButton>
+            </div>
           </div>
 
-          {/* Full width on a phone: two content-sized buttons stacked read as
-              a mistake rather than a pair. */}
-          <div className="flex w-full max-w-sm shrink-0 flex-col gap-3 sm:max-w-none sm:flex-row lg:w-auto">
-            <TicketsButton className="btn btn-primary w-full px-8 sm:w-auto">
-              Get your tickets
-            </TicketsButton>
-            <ReserveButton className="btn btn-quiet w-full px-8 sm:w-auto">
-              Reserve a booth
-            </ReserveButton>
+          <div className="relative hidden aspect-[4/3] w-full overflow-hidden lg:block">
+            <Photo
+              asset={asset}
+              sizes="(max-width: 1024px) 100vw, 560px"
+              fallbackKey="ALORA-HERO-01"
+              fallbackSpec="Hero photograph of Alora Beach Resort."
+            />
           </div>
         </div>
       </div>
@@ -813,28 +822,14 @@ function PhotographSlide({
 }
 
 /**
- * The ratio of the artwork frame: a full-width banner, three times as wide as
- * it is tall — the shape of the artwork the organisers supplied on 2 December
- * 2026. At a 1500px window that is 1500 by 500, and it scales with the page.
- */
-const ARTWORK_FRAME_RATIO = 3;
-
-/** How far from that ratio an image may be and still be allowed to fill it. */
-const FRAME_TOLERANCE = 0.08;
-
-/**
- * The organisers' own artwork.
+ * The organisers' own artwork, shown whole.
  *
  * Nothing is printed over it and nothing is cropped off it, because what it
  * says — the date, the host, a dial string — is the organisers' wording and
- * not ours to edit.
- *
- * Artwork drawn to the frame's proportions fills the full width of the page,
- * exactly as the photographic slide does. Artwork of any other shape is shown
- * whole instead, sized by height and centred: cropping a flyer to fit a frame
- * it was not drawn for is how a telephone number ends up half off the page.
- * So the frame is a target, and the register says what it is — it is never
- * imposed on a file that does not match it.
+ * not ours to edit. It takes the same height as the film and the headline
+ * slide, with the picture centred in whatever that leaves once the buttons
+ * have their band, so the three can replace one another without the page
+ * moving.
  */
 function ArtworkSlide({
   asset,
@@ -847,29 +842,19 @@ function ArtworkSlide({
   venueName: string;
   venueCity: string;
 }) {
-  const ratio = asset.width && asset.height ? asset.width / asset.height : null;
-  const fillsFrame =
-    ratio !== null &&
-    Math.abs(ratio - ARTWORK_FRAME_RATIO) / ARTWORK_FRAME_RATIO <= FRAME_TOLERANCE;
-
   return (
-    <div className="w-full bg-canvas">
-      {fillsFrame ? (
-        <div className="relative w-full" style={{ aspectRatio: ARTWORK_FRAME_RATIO }}>
-          <Photo asset={asset} priority sizes="100vw" />
-        </div>
-      ) : (
+    <div
+      className="flex w-full flex-col bg-canvas"
+      style={{ minHeight: 'var(--hero-height)' }}
+    >
+      <div className="relative flex min-h-0 flex-1 items-center justify-center p-4 sm:p-6">
         <Photo
           asset={asset}
           fill={false}
-          priority
-          sizes="100vw"
-          className="mx-auto block h-auto max-h-[14rem] w-auto max-w-full sm:max-h-[19rem] lg:max-h-[24rem]"
+          sizes="(max-width: 1024px) 100vw, 1100px"
+          className="block h-auto max-h-full w-auto max-w-full"
         />
-      )}
-      {/* No padding above the buttons: the artwork and the call to action it
-          belongs to read as one block, rather than the artwork ending and
-          something unrelated beginning a gap later. */}
+      </div>
       <div className="shell flex flex-col gap-3 pb-6 sm:flex-row sm:items-center">
         <ReserveButton className="btn btn-primary w-full px-7 sm:w-auto">
           Reserve a VIP booth
