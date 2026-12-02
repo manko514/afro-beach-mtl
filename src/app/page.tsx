@@ -13,6 +13,7 @@ import { Photo } from '@/components/media/Photo';
 import { HeroSlider } from '@/components/site/HeroSlider';
 import { SideBannerCards, SideBannerRail } from '@/components/site/SideBanner';
 import { HowToBuy } from '@/components/site/HowToBuy';
+import { MusicToggle } from '@/components/site/MusicToggle';
 import {
   DEFAULT_THEME,
   PACKAGE_THEME,
@@ -184,6 +185,8 @@ export default async function HomePage() {
         />
 
         <div className="min-w-0 flex-1">
+          <MusicToggle src="/media/bombele.mp3" title="Kweku Smoke, Bombele" />
+
           <SiteHeader logo={event.logoReversed ?? event.logo} />
 
           <main id="main">
