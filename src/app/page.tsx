@@ -13,6 +13,7 @@ import { Photo } from '@/components/media/Photo';
 import { HeroSlider } from '@/components/site/HeroSlider';
 import { SideBannerCards, SideBannerRail } from '@/components/site/SideBanner';
 import { HowToBuy } from '@/components/site/HowToBuy';
+import { PackageName } from '@/components/site/PackageName';
 import { SIDE_BANNER_ROTATION } from '@/lib/content/side-banners';
 import { Logo } from '@/components/site/Logo';
 import { Accordion } from '@/components/ui/Accordion';
@@ -264,7 +265,9 @@ export default async function HomePage() {
                       </div>
 
                       <div className="flex flex-1 flex-col p-6">
-                        <h3 className="display text-2xl">{pkg.name}</h3>
+                        <h3>
+                          <PackageName slug={pkg.slug} name={pkg.name} />
+                        </h3>
                         <p className="mt-1 text-sm text-ink-muted">{pkg.subtitle}</p>
 
                         {/* Plain type rather than boxed cells, and the bottles
@@ -593,6 +596,37 @@ export default async function HomePage() {
                 <Accordion items={event.faqs} />
               </div>
             </section>
+            {/* ------------------------------------------------ partners */}
+            {event.sponsors.some((sponsor) => sponsor.logo?.url) ? (
+              <section aria-labelledby="partners" className="bg-surface py-14 sm:py-16">
+                <div className="shell">
+                  <h2 id="partners" className="eyebrow text-center">
+                    Presented by
+                  </h2>
+                  {/* Each logo keeps its own ground, because both were supplied
+                      as photographs rather than transparent artwork: one is
+                      gold on white, the other white on black. Giving each a
+                      tile of its own is honest about that, and does not
+                      involve editing anybody's mark. */}
+                  <ul className="mt-8 flex flex-wrap items-center justify-center gap-6 sm:gap-10">
+                    {event.sponsors
+                      .filter((sponsor) => sponsor.logo?.url)
+                      .map((sponsor) => (
+                        <li key={sponsor.name}>
+                          <div className="relative h-20 w-44 overflow-hidden border border-line sm:h-24 sm:w-56">
+                            <Photo
+                              asset={sponsor.logo}
+                              sizes="224px"
+                              className="object-contain"
+                            />
+                          </div>
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              </section>
+            ) : null}
+
           </main>
         </div>
 

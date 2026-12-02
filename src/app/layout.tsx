@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Manrope } from 'next/font/google';
+import { Anton, Bodoni_Moda, Inter, Manrope } from 'next/font/google';
 import './globals.css';
 
 /*
@@ -28,6 +28,28 @@ const manrope = Manrope({
   display: 'swap',
   variable: '--font-manrope',
   weight: ['600', '700', '800'],
+});
+
+/*
+  Two faces that exist only for the VIP package wordmarks, so each
+  collection reads as its own thing rather than three headings in a row:
+  a fashion serif for Dimples, a condensed grotesque for Akwaaba. Bombele
+  uses Manrope at its heaviest, so it costs nothing extra. Neither is used
+  anywhere else on the site.
+*/
+const bodoni = Bodoni_Moda({
+  subsets: ['latin'],
+  display: 'swap',
+  style: ['italic'],
+  weight: ['500', '700'],
+  variable: '--font-serif-display',
+});
+
+const anton = Anton({
+  subsets: ['latin'],
+  display: 'swap',
+  weight: '400',
+  variable: '--font-condensed',
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3060';
@@ -65,7 +87,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${manrope.variable}`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${manrope.variable} ${bodoni.variable} ${anton.variable}`}
+    >
       <body>
         <a
           href="#main"

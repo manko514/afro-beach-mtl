@@ -1,4 +1,5 @@
 'use client';
+import { PackageName } from '@/components/site/PackageName';
 
 import { Panel } from '@/components/ui/Panel';
 import { Photo } from '@/components/media/Photo';
@@ -58,7 +59,9 @@ export function PackageDrawer({
         <Photo asset={pkg.photo} sizes="(max-width: 640px) 100vw, 42rem" />
       </div>
 
-      <h3 className="display mt-6 text-3xl text-petrol">{pkg.name}</h3>
+      <h3 className="mt-6">
+        <PackageName slug={pkg.slug} name={pkg.name} size="drawer" />
+      </h3>
       <p className="mt-1 text-sm text-ink-muted">{pkg.subtitle}</p>
 
       <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-line py-4 text-sm">
