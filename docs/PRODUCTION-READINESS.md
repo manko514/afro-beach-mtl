@@ -456,6 +456,24 @@ tests pass; `next build` and `tsc` are clean.
   menu options and merchant number are still "TO BE CONFIRMED", so that
   instruction remains unapproved.
 
+### The music
+
+Kweku Smoke’s *Bombele* plays on the home page, looping at 45% volume, with a
+permanent control to stop it. **It is published on the organisers’
+confirmation that they hold the rights, given on 2 December 2026**, and that
+confirmation is the whole basis for it. A commercial recording needs two
+clearances — the recording itself and the composition — and the file supplied
+was a 161kbps copy carrying an embedded video thumbnail, which is what a
+download from a video site looks like. If the clearance is ever in doubt,
+delete `public/media/bombele.mp3` and the control disappears with it.
+
+It cannot be made to start before a visitor touches the page: every current
+browser blocks that, and no code gets around it. What happens instead is an
+attempt on arrival, which succeeds for a returning visitor the browser
+already trusts, and otherwise the first press, tap or keystroke anywhere on
+the page starts it. The file is preloaded — 2.3MB at 128kbps — so that press
+starts the track rather than starting a download.
+
 ### 5. Policies
 
 Terms, privacy, refunds, cancellation and reservation conditions are drafts and

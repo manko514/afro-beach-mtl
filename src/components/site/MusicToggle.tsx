@@ -5,12 +5,16 @@ import { useEffect, useRef, useState } from 'react';
 /**
  * The event's music, with a control that is always there.
  *
- * **It tries to start on arrival and will usually be refused.** Every current
- * browser blocks audio that plays by itself before a visitor has interacted
- * with the page; that is not a bug to work around, it is the setting working.
- * So the attempt is made, and when it is refused the control simply reads
- * "Play music" until somebody presses it. Nobody is left wondering where a
- * noise came from, and nobody gets a noise they did not ask for.
+ * **It starts as early as the browser allows.** Audio that begins before a
+ * visitor has touched the page is blocked everywhere — Chrome, Safari and
+ * Firefox all refuse it, and no amount of code gets around that. So there
+ * are two attempts: one on arrival, which succeeds for a returning visitor
+ * the browser already trusts, and one on the first press, tap or keystroke
+ * anywhere on the page, which is a gesture the browser accepts. In practice
+ * the second is indistinguishable from automatic: the music is playing by
+ * the time anybody has done anything.
+ *
+ * The listeners are removed the moment they fire, so this happens once.
  *
  * The choice is remembered for the session, so moving around the site does
  * not restart the track or re-ask the question.
@@ -33,15 +37,42 @@ export function MusicToggle({ src, title }: { src: string; title: string }) {
     const element = audio.current;
     if (!element) return;
     element.volume = 0.45;
-    // A refusal is the normal outcome; it is not worth reporting.
-    void element.play().catch(() => undefined);
+
+    const events = ['pointerdown', 'keydown', 'touchstart'] as const;
+    const stopListening = () => {
+      for (const event of events) window.removeEventListener(event, start);
+    };
+    function start() {
+      stopListening();
+      if (window.sessionStorage.getItem(CHOICE) === 'off') return;
+      void element?.play().catch(() => undefined);
+    }
+
+    // The straightforward attempt. A refusal is the normal outcome and is
+    // not worth reporting; the gesture below picks it up instead.
+    void element
+      .play()
+      .then(stopListening)
+      .catch(() => undefined);
+    for (const event of events) window.addEventListener(event, start, { once: false });
+    return stopListening;
   }, []);
 
   if (!ready) return null;
 
   return (
     <div className="fixed bottom-4 left-4 z-30 print:hidden">
-      <audio ref={audio} src={src} loop preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+            {/* Preloaded, so the first press starts the track rather than starting
+          a download. It is 2.3MB at 128kbps — a quarter of the trailer that
+          was taken out, and the cost of music that begins when asked. */}
+      <audio
+        ref={audio}
+        src={src}
+        loop
+        preload="auto"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+      />
       <button
         type="button"
         onClick={() => {
