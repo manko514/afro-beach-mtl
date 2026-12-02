@@ -776,7 +776,7 @@ function PhotographSlide({
   venueCountry: string;
 }) {
   return (
-    <div className="flex items-center bg-teal" style={{ minHeight: 'var(--hero-height)' }}>
+    <div className="flex items-center overflow-hidden bg-teal" style={{ height: 'var(--hero-height)' }}>
       <div className="shell py-12">
         <div className="grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
           <div>
@@ -817,14 +817,12 @@ function PhotographSlide({
 }
 
 /**
- * The organisers' own artwork, shown whole.
+ * The organisers' own artwork, in the same box as the headline slide.
  *
- * Nothing is printed over it and nothing is cropped off it, because what it
- * says — the date, the host, a dial string — is the organisers' wording and
- * not ours to edit. It takes the same height as the film and the headline
- * slide, with the picture centred in whatever that leaves once the buttons
- * have their band, so the three can replace one another without the page
- * moving.
+ * Both slides are exactly one hero tall and the full width of the column, so
+ * the slider changes picture without the page moving. The artwork fills that
+ * box: it is drawn 16:9 and the box is close to it, so what the crop takes is
+ * a sliver of the sky and the sand rather than any of the wording.
  */
 function ArtworkSlide({
   asset,
@@ -840,17 +838,12 @@ function ArtworkSlide({
   return (
     <div
       className="flex w-full flex-col bg-canvas"
-      style={{ minHeight: 'var(--hero-height)' }}
+      style={{ height: 'var(--hero-height)' }}
     >
-      <div className="relative flex min-h-0 flex-1 items-center justify-center p-4 sm:p-6">
-        <Photo
-          asset={asset}
-          fill={false}
-          sizes="(max-width: 1024px) 100vw, 1100px"
-          className="block h-auto max-h-full w-auto max-w-full"
-        />
+      <div className="relative min-h-0 flex-1">
+        <Photo asset={asset} priority sizes="100vw" />
       </div>
-      <div className="shell flex flex-col gap-3 pb-6 sm:flex-row sm:items-center">
+      <div className="shell flex shrink-0 flex-col gap-3 py-4 sm:flex-row sm:items-center">
         <ReserveButton className="btn btn-primary w-full px-7 sm:w-auto">
           Reserve a VIP booth
         </ReserveButton>
