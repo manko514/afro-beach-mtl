@@ -17,6 +17,48 @@
  * than an identity to recognise.
  */
 
+/**
+ * What each collection looks like: its ground, its ink, and the button
+ * that reads on it. Keyed by slug, so renaming a package in the admin
+ * cannot detach it from its identity.
+ */
+export const PACKAGE_THEME: Record<
+  string,
+  { card: string; muted: string; rule: string; button: string; secondary: string }
+> = {
+  dimples: {
+    card: 'bg-dusk-pink text-berry',
+    muted: 'text-berry/75',
+    rule: 'bg-berry/25',
+    button: 'btn btn-primary w-full',
+    secondary: 'btn btn-quiet w-full',
+  },
+  akwaaba: {
+    card: 'bg-sunset text-cognac',
+    muted: 'text-cognac/75',
+    rule: 'bg-cognac/25',
+    button: 'btn btn-primary w-full',
+    secondary: 'btn btn-quiet w-full',
+  },
+  bombele: {
+    card: 'bg-charcoal text-platinum',
+    muted: 'text-platinum/70',
+    rule: 'bg-platinum/25',
+    button: 'btn btn-inverted w-full',
+    // A petrol outline is invisible on charcoal.
+    secondary:
+      'btn w-full border-platinum/40 text-platinum hover:bg-platinum hover:text-charcoal',
+  },
+};
+
+export const DEFAULT_THEME = {
+  card: 'bg-canvas text-ink',
+  muted: 'text-ink-muted',
+  rule: 'bg-line',
+  button: 'btn btn-primary w-full',
+  secondary: 'btn btn-quiet w-full',
+};
+
 type Size = 'card' | 'drawer';
 
 const SIZES: Record<Size, { serif: string; condensed: string; heavy: string }> = {
@@ -44,7 +86,7 @@ export function PackageName({
   className?: string;
 }) {
   const scale = SIZES[size];
-  const common = `block break-words leading-[0.95] text-petrol ${className}`;
+  const common = `block break-words leading-[0.95] ${className}`;
 
   if (slug === 'dimples') {
     return (

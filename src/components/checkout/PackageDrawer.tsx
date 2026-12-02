@@ -59,7 +59,7 @@ export function PackageDrawer({
         <Photo asset={pkg.photo} sizes="(max-width: 640px) 100vw, 42rem" />
       </div>
 
-      <h3 className="mt-6">
+      <h3 className="mt-6 text-petrol">
         <PackageName slug={pkg.slug} name={pkg.name} size="drawer" />
       </h3>
       <p className="mt-1 text-sm text-ink-muted">{pkg.subtitle}</p>

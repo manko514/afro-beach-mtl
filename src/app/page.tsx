@@ -13,7 +13,11 @@ import { Photo } from '@/components/media/Photo';
 import { HeroSlider } from '@/components/site/HeroSlider';
 import { SideBannerCards, SideBannerRail } from '@/components/site/SideBanner';
 import { HowToBuy } from '@/components/site/HowToBuy';
-import { PackageName } from '@/components/site/PackageName';
+import {
+  DEFAULT_THEME,
+  PACKAGE_THEME,
+  PackageName,
+} from '@/components/site/PackageName';
 import { SIDE_BANNER_ROTATION } from '@/lib/content/side-banners';
 import { Logo } from '@/components/site/Logo';
 import { Accordion } from '@/components/ui/Accordion';
@@ -252,13 +256,15 @@ export default async function HomePage() {
                 </div>
 
                 <div className="mt-14 grid gap-6 md:grid-cols-3">
-                  {event.packages.map((pkg) => (
+                  {event.packages.map((pkg) => {
+                    const theme = PACKAGE_THEME[pkg.slug] ?? DEFAULT_THEME;
+                    return (
                     <article
                       key={pkg.id}
                       /* text-ink explicitly: the section around these cards is
                          petrol with white type, and a white card that inherits
                          it shows nothing at all. */
-                      className="flex flex-col bg-canvas text-ink"
+                      className={`flex flex-col ${theme.card}`}
                     >
                       <div className="relative aspect-[16/10] w-full overflow-hidden">
                         <Photo asset={pkg.photo} sizes="(max-width: 768px) 100vw, 33vw" />
@@ -268,20 +274,20 @@ export default async function HomePage() {
                         <h3>
                           <PackageName slug={pkg.slug} name={pkg.name} />
                         </h3>
-                        <p className="mt-1 text-sm text-ink-muted">{pkg.subtitle}</p>
+                        <p className={`mt-2 text-sm ${theme.muted}`}>{pkg.subtitle}</p>
 
                         {/* Plain type rather than boxed cells, and the bottles
                             as a count rather than a list: the full selection
                             is in the package drawer, which is where somebody
                             deciding between three packages actually reads it. */}
-                        <p className="display mt-6 text-3xl text-petrol">
+                        <p className="display mt-6 text-3xl">
                           {formatMoney(pkg.priceGhsMinor, 'GHS')}
                         </p>
-                        <p className="mt-1 text-sm text-ink-muted">
+                        <p className={`mt-1 text-sm ${theme.muted}`}>
                           {formatMoney(pkg.priceUsdMinor, 'USD')}
                         </p>
 
-                        <p className="mt-5 text-sm text-ink-muted">
+                        <p className={`mt-5 text-sm ${theme.muted}`}>
                           {pkg.minGuests}&ndash;{pkg.maxGuests} guests &middot; {pkg.bottleCount}{' '}
                           {pkg.bottleCount === 1 ? 'bottle' : 'bottles'}
                         </p>
@@ -299,17 +305,18 @@ export default async function HomePage() {
                           <div className="flex flex-col gap-2">
                             <ReserveButton
                               packageId={pkg.id}
-                              className="btn btn-primary w-full"
+                              className={theme.button}
                               disabled={pkg.availableBooths === 0}
                             >
                               {pkg.availableBooths === 0 ? 'Fully reserved' : 'Reserve booth'}
                             </ReserveButton>
-                            <ViewPackageButton packageId={pkg.id} />
+                            <ViewPackageButton packageId={pkg.id} className={theme.secondary} />
                           </div>
                         </div>
                       </div>
                     </article>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 {event.packages.some((pkg) => pkg.provisional) ? (

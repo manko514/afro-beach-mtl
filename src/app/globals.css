@@ -31,6 +31,17 @@
   --color-ink-muted: #667573;
   --color-line: #d8e2df;
 
+  /* The three VIP collections. Each has a ground and an ink of its own, and
+     they are used nowhere else on the site — the packages are the one place
+     the brand lets three identities sit side by side. Every pair clears
+     WCAG AA comfortably. */
+  --color-dusk-pink: #ebd3d8;
+  --color-berry: #5c2135;
+  --color-sunset: #f2c78c;
+  --color-cognac: #492b1d;
+  --color-charcoal: #1f1f1f;
+  --color-platinum: #f2f2f0;
+
   /* Rules and small caps labels. Petrol, so there is one accent, not two. */
   --color-accent: #103e40;
 
