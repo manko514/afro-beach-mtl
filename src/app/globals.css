@@ -82,7 +82,7 @@
   html {
     scroll-behavior: smooth;
     /* The sticky header must not cover the heading an anchor lands on. */
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 6rem;
   }
 
   @media (prefers-reduced-motion: reduce) {

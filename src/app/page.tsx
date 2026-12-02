@@ -179,7 +179,7 @@ export default async function HomePage() {
         />
 
         <div className="min-w-0 flex-1">
-          <SiteHeader logo={event.logo} />
+          <SiteHeader logo={event.logoReversed ?? event.logo} />
 
           <main id="main">
             {/* ------------------------------------------------ hero */}

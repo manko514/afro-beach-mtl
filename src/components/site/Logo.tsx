@@ -13,12 +13,16 @@ import type { PublicAsset } from '@/lib/content/public-event';
 export function Logo({
   asset,
   reversed = false,
+  size = 'default',
   className = '',
 }: {
   asset: PublicAsset | null;
   reversed?: boolean;
+  /** `large` is a quarter bigger, for the header's dark bar. */
+  size?: 'default' | 'large';
   className?: string;
 }) {
+  const large = size === 'large';
   if (asset?.status === 'APPROVED' && asset.url) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- the logo is a single
@@ -26,7 +30,7 @@ export function Logo({
       <img
         src={asset.url}
         alt="Afro Beach MTL Africa"
-        className={`h-9 w-auto ${className}`}
+        className={`${large ? 'h-11' : 'h-9'} w-auto ${className}`}
         width={asset.width ?? undefined}
         height={asset.height ?? undefined}
       />
@@ -39,10 +43,14 @@ export function Logo({
       aria-label="Afro Beach MTL Africa"
       title="Logo artwork pending — asset BRAND-LOGO-PRIMARY"
     >
-      <span className="text-[15px] font-bold uppercase tracking-[-0.01em]">Afro</span>
-      <span className="text-[15px] font-bold uppercase tracking-[-0.01em]">Beach</span>
+      <span className={`${large ? 'text-[19px]' : 'text-[15px]'} font-bold uppercase tracking-[-0.01em]`}>
+        Afro
+      </span>
+      <span className={`${large ? 'text-[19px]' : 'text-[15px]'} font-bold uppercase tracking-[-0.01em]`}>
+        Beach
+      </span>
       <span
-        className={`mt-1 text-[8px] font-semibold uppercase tracking-[0.22em] ${
+        className={`mt-1 ${large ? 'text-[10px]' : 'text-[8px]'} font-semibold uppercase tracking-[0.22em] ${
           reversed ? 'text-white/60' : 'text-ink-muted'
         }`}
       >
