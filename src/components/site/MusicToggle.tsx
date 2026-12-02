@@ -19,6 +19,11 @@ import { useEffect, useRef, useState } from 'react';
  * The choice is remembered for the session, so moving around the site does
  * not restart the track or re-ask the question.
  *
+ * The control renders on the server too. It used to wait for mount, which
+ * meant the audio element did not exist when the effect ran and the player
+ * was never wired up at all: the markup here is static, so there was never
+ * anything to defer.
+ *
  * The control is permanent rather than appearing only while playing, because
  * a visitor must always be able to stop sound they did not choose — that is
  * WCAG 2.2's audio-control requirement, and it is also just manners.
@@ -29,10 +34,8 @@ const CHOICE = 'abm.music';
 export function MusicToggle({ src, title }: { src: string; title: string }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setReady(true);
     if (window.sessionStorage.getItem(CHOICE) === 'off') return;
     const element = audio.current;
     if (!element) return;
@@ -57,8 +60,6 @@ export function MusicToggle({ src, title }: { src: string; title: string }) {
     for (const event of events) window.addEventListener(event, start, { once: false });
     return stopListening;
   }, []);
-
-  if (!ready) return null;
 
   return (
     <div className="fixed bottom-4 left-4 z-30 print:hidden">
