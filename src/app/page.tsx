@@ -255,8 +255,14 @@ export default async function HomePage() {
 
                 <div className="mt-14 grid gap-6 md:grid-cols-3">
                   {event.packages.map((pkg) => (
-                    <article key={pkg.id} className="flex flex-col border border-line bg-canvas">
-                      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-line">
+                    <article
+                      key={pkg.id}
+                      /* text-ink explicitly: the section around these cards is
+                         petrol with white type, and a white card that inherits
+                         it shows nothing at all. */
+                      className="flex flex-col bg-canvas text-ink"
+                    >
+                      <div className="relative aspect-[16/10] w-full overflow-hidden">
                         <Photo asset={pkg.photo} sizes="(max-width: 768px) 100vw, 33vw" />
                       </div>
 
@@ -264,60 +270,32 @@ export default async function HomePage() {
                         <h3 className="display text-2xl">{pkg.name}</h3>
                         <p className="mt-1 text-sm text-ink-muted">{pkg.subtitle}</p>
 
-                        <div className="mt-5 flex items-stretch border border-line text-sm">
-                          <span className="flex-1 px-3 py-2.5 text-center font-semibold">
-                            {formatMoney(pkg.priceUsdMinor, 'USD')}
-                          </span>
-                          <span aria-hidden className="w-px bg-line" />
-                          <span className="flex-1 px-3 py-2.5 text-center font-semibold">
-                            {formatMoney(pkg.priceGhsMinor, 'GHS')}
-                          </span>
-                        </div>
+                        {/* Plain type rather than boxed cells, and the bottles
+                            as a count rather than a list: the full selection
+                            is in the package drawer, which is where somebody
+                            deciding between three packages actually reads it. */}
+                        <p className="display mt-6 text-3xl text-petrol">
+                          {formatMoney(pkg.priceGhsMinor, 'GHS')}
+                        </p>
+                        <p className="mt-1 text-sm text-ink-muted">
+                          {formatMoney(pkg.priceUsdMinor, 'USD')}
+                        </p>
 
-                        <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
-                          <div>
-                            <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-muted">Guests</dt>
-                            <dd className="mt-1 font-medium">
-                              {pkg.minGuests}&ndash;{pkg.maxGuests}
-                            </dd>
-                          </div>
-                          <div>
-                            <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-muted">Bottles</dt>
-                            <dd className="mt-1 font-medium">{pkg.bottleCount}</dd>
-                          </div>
-                        </dl>
+                        <p className="mt-5 text-sm text-ink-muted">
+                          {pkg.minGuests}&ndash;{pkg.maxGuests} guests &middot; {pkg.bottleCount}{' '}
+                          {pkg.bottleCount === 1 ? 'bottle' : 'bottles'}
+                        </p>
 
-                        <div className="mt-5 border-t border-line pt-4">
-                          <p className="text-[11px] uppercase tracking-[0.14em] text-ink-muted">
-                            Bottle selection
-                          </p>
-                          {pkg.bottles.length > 0 ? (
-                            <ul className="mt-2 space-y-1 text-sm text-ink-muted">
-                              {pkg.bottles.map((bottle) => (
-                                <li key={bottle.name}>
-                                  {bottle.quantity} &times; {bottle.name}
-                                </li>
-                              ))}
-                            </ul>
-                          ) : (
-                            <p className="mt-2 text-sm text-ink-muted">
-                              Confirmed against the approved package schedule.
-                            </p>
-                          )}
-                        </div>
-
-                        {/* The actions are pinned to the foot of the card. The
-                            cards are already the same height, being grid items,
-                            but a package with a longer bottle list used to push
-                            its buttons lower than its neighbours', which read as
-                            one card being bigger than the others.
+                        {/* The actions are pinned to the foot of the card, so
+                            three cards of different lengths still line their
+                            buttons up.
 
                             How many booths are left is deliberately not printed
                             here: a count that is only right until the next
                             person reserves is worse than no count, and a sold
                             out package still says so — the button below becomes
                             "Fully reserved" and cannot be pressed. */}
-                        <div className="mt-auto pt-5">
+                        <div className="mt-auto pt-6">
                           <div className="flex flex-col gap-2">
                             <ReserveButton
                               packageId={pkg.id}

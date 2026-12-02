@@ -401,9 +401,10 @@ would not sell in LIVE mode until approved on `/admin/tickets`.
 ### The coastal redesign (2 December 2026) — live
 
 Built against the organisers' redesign brief, reviewed by them, and deployed
-on their approval the same day. There is no git repository here, so there is
-no branch and no tag: the working tree is the only copy of the previous
-design's files, which is worth knowing before the next large change.
+on their approval the same day. The project is now under version control — one
+commit on `main`, 171 files, no remote yet — so the next large change has
+something to come back to. `.env` is not tracked, and no connection string,
+password or project reference appears in any committed file.
 
 **The palette is one block.** `src/app/globals.css` holds every colour as a
 role — `canvas`, `surface`, `aqua`, `teal`, `seafoam`, `petrol`, `ink`,
