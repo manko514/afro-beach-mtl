@@ -40,7 +40,7 @@ const manrope = Manrope({
 const bodoni = Bodoni_Moda({
   subsets: ['latin'],
   display: 'swap',
-  style: ['italic'],
+  style: ['normal', 'italic'],
   weight: ['500', '700'],
   variable: '--font-serif-display',
 });

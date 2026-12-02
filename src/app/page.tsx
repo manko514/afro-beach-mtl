@@ -247,11 +247,43 @@ export default async function HomePage() {
             {/* ------------------------------------------------ packages */}
             <section id="packages" className="on-dark bg-petrol py-14 sm:py-20 lg:py-28 text-white">
               <div className="shell">
-                <div className="text-center">
-                  <p className="eyebrow">Christmas Day at {event.venueName}</p>
-                  <h2 className="display mt-4 text-[2rem] sm:text-[3rem] lg:text-[3.5rem]">VIP Booth Packages</h2>
-                  <p className="mt-4 text-base text-teal">
-                    Premium seating. Bottle service. The ultimate Afro Beach experience.
+                {/* The VIP campaign masthead. Set in the editorial serif
+                    rather than the page's heading face, because this one
+                    block is a campaign rather than a section label — and
+                    champagne appears here and nowhere else on the site. */}
+                <div className="mx-auto max-w-3xl text-center">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-teal sm:text-xs">
+                    Afro Beach MTL at Alora
+                  </p>
+
+                  <div aria-hidden className="mt-6 flex items-center justify-center gap-3">
+                    <span className="h-px w-12 bg-champagne/50 sm:w-16" />
+                    <span className="h-1.5 w-1.5 rotate-45 bg-champagne" />
+                    <span className="h-px w-12 bg-champagne/50 sm:w-16" />
+                  </div>
+
+                  <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.3em] text-champagne sm:text-xs">
+                    Christmas. Reimagined.
+                  </p>
+
+                  <h2
+                    className="mt-5 text-[2.75rem] leading-[1.05] sm:text-[4rem] lg:text-[4.75rem]"
+                    style={{ fontFamily: 'var(--font-serif-display)' }}
+                  >
+                    <span className="italic text-champagne">VIP</span>{' '}
+                    <span className="text-white">Packages</span>
+                  </h2>
+
+                  <p
+                    className="mx-auto mt-5 max-w-[34ch] text-lg italic leading-snug text-white sm:text-xl"
+                    style={{ fontFamily: 'var(--font-serif-display)' }}
+                  >
+                    The best seats. The finest bottles. The night of the season.
+                  </p>
+
+                  <p className="mt-7 text-[11px] font-semibold uppercase tracking-[0.26em] text-teal">
+                    {eventDate.toUpperCase()} &middot; {event.venueCity.toUpperCase()},{' '}
+                    {event.venueCountry.toUpperCase()}
                   </p>
                 </div>
 

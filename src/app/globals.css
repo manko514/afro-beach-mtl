@@ -35,6 +35,10 @@
      they are used nowhere else on the site — the packages are the one place
      the brand lets three identities sit side by side. Every pair clears
      WCAG AA comfortably. */
+  /* Champagne, for the VIP campaign lettering only. Muted enough to sit
+     beside petrol without becoming the gold the brand rules out. */
+  --color-champagne: #d8c6a3;
+
   --color-dusk-pink: #ebd3d8;
   --color-berry: #5c2135;
   --color-sunset: #f2c78c;
