@@ -1,0 +1,575 @@
+import { cache } from 'react';
+import {
+  SIDE_BANNERS,
+  SIDE_BANNER_ASSET_KEYS,
+  type SideBannerDestination,
+  type SideBannerSlot,
+} from './side-banners';
+import { getPrisma } from '@/lib/db/client';
+import type { Currency } from '@/lib/money';
+
+/**
+ * Everything the public page needs, in one query, shaped for the client.
+ *
+ * Prisma rows are not sent to client components as they come: Decimal and Date
+ * do not survive serialisation intact, and a row carries internal fields that
+ * have no business in the browser. So this maps to a plain view model and the
+ * components take that.
+ *
+ * `cache` dedupes within a single render pass — the page and the metadata
+ * export both ask for the event and only one query runs.
+ */
+
+export type PublicSideBanner = {
+  assetKey: string;
+  name: string;
+  role: string;
+  slot: SideBannerSlot;
+  destination: SideBannerDestination;
+  asset: PublicAsset;
+};
+
+export type PublicAsset = {
+  key: string;
+  category: string;
+  status: 'REQUIRED' | 'SUPPLIED' | 'APPROVED';
+  requiredSpec: string;
+  url: string | null;
+  width: number | null;
+  height: number | null;
+  altText: string | null;
+  credit: string | null;
+  focalX: number;
+  focalY: number;
+};
+
+export type PublicPackage = {
+  id: string;
+  slug: string;
+  name: string;
+  subtitle: string;
+  description: string;
+  priceUsdMinor: number;
+  priceGhsMinor: number;
+  minGuests: number;
+  maxGuests: number;
+  bottleCount: number;
+  seatingNote: string | null;
+  admissionNote: string | null;
+  provisional: boolean;
+  photo: PublicAsset | null;
+  bottles: { name: string; category: string; quantity: number; photo: PublicAsset | null }[];
+  inclusions: { label: string; kind: string }[];
+  upgrades: {
+    id: string;
+    name: string;
+    description: string | null;
+    priceUsdMinor: number;
+    priceGhsMinor: number;
+    maxQuantity: number;
+  }[];
+  /** Booths of this package that nobody currently holds or owns. */
+  availableBooths: number;
+  totalBooths: number;
+};
+
+export type PublicTicket = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  priceUsdMinor: number | null;
+  priceGhsMinor: number | null;
+  benefits: string[];
+  maxPerOrder: number;
+  remaining: number | null;
+  onSale: boolean;
+  soldOut: boolean;
+  /** Why it is not on sale, in words a customer can act on. */
+  unavailableReason: string | null;
+  provisional: boolean;
+};
+
+export type PublicArtist = {
+  id: string;
+  name: string;
+  role: 'HEADLINE_PERFORMANCE' | 'HOST' | 'DJ';
+  roleLabel: string;
+  biography: string | null;
+  instagram: string | null;
+  spotify: string | null;
+  website: string | null;
+  photo: PublicAsset | null;
+};
+
+export type PublicBooth = {
+  id: string;
+  code: string;
+  section: string;
+  packageId: string | null;
+  packageName: string | null;
+  capacity: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  isAccessible: boolean;
+  state: 'AVAILABLE' | 'HELD' | 'RESERVED' | 'UNAVAILABLE';
+  provisional: boolean;
+};
+
+export type PublicZone = {
+  id: string;
+  kind: string;
+  label: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+
+export type PublicPaymentMethod = {
+  channel: 'CARD' | 'MOBILE_MONEY' | 'BANK_TRANSFER';
+  label: string;
+  summary: string;
+};
+
+export type PublicEvent = {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  startsAt: string;
+  endsAt: string;
+  doorsOpenAt: string | null;
+  salesMode: 'SANDBOX' | 'LIVE';
+  settlementCurrency: Currency;
+  venueName: string;
+  venueAddress: string;
+  venueCity: string;
+  venueCountry: string;
+  venueWebsite: string | null;
+  venueMapUrl: string | null;
+  minimumAge: number;
+  supportEmail: string;
+  supportPhone: string;
+  whatsappNumber: string | null;
+  instagramUrl: string | null;
+  holdMinutes: number;
+  heroAsset: PublicAsset | null;
+  /**
+   * The organisers' own key artwork, once it has been approved: the flyer,
+   * shown whole on its own slide at the top of the page. Null when it has
+   * not been supplied, or when it is already the hero asset itself.
+   */
+  keyArtwork: PublicAsset | null;
+  /**
+   * The artist promotional banners, in the order they should appear, with
+   * their artwork resolved. Only approved artwork is included, so a slot
+   * whose banner has not been supplied simply does not render.
+   */
+  sideBanners: PublicSideBanner[];
+  floorPlanAsset: PublicAsset | null;
+  /** The plan drawing, only once it is cleared for publication. */
+  floorPlanUrl: string | null;
+  /** Width / height of that drawing, so the plan container matches it. */
+  floorPlanAspect: number | null;
+  logo: PublicAsset | null;
+  logoReversed: PublicAsset | null;
+  packages: PublicPackage[];
+  tickets: PublicTicket[];
+  artists: PublicArtist[];
+  booths: PublicBooth[];
+  zones: PublicZone[];
+  gallery: { caption: string | null; asset: PublicAsset }[];
+  faqs: { id: string; topic: string; question: string; answer: string }[];
+  paymentMethods: PublicPaymentMethod[];
+  policies: { slug: string; title: string }[];
+  sponsors: { name: string; url: string | null; logo: PublicAsset | null }[];
+  /**
+   * Where a visitor buys a ticket, when tickets are sold somewhere else.
+   *
+   * Taken from the card payment instruction's external URL, which is the
+   * one place the organisers record where card payments happen. While it
+   * is empty, nothing on the page offers a ticket for sale: a button that
+   * goes nowhere is worse than one that admits sales have not opened.
+   */
+  ticketsUrl: string | null;
+  /**
+   * The USSD string a Ghanaian buyer dials, lifted from the approved
+   * mobile money instruction rather than written into the page a second
+   * time. Null while the organisers have not supplied one.
+   */
+  ussdCode: string | null;
+  /** GHS per USD, as captured. Display only — the charge is in one currency. */
+  usdToGhs: number | null;
+};
+
+/**
+ * What to include wherever an asset is loaded.
+ *
+ * Only the file's metadata — never its `data` column. Including the bytes
+ * would pull every photograph on the page into memory on every render, which
+ * is the one way storing images in Postgres can go badly wrong.
+ */
+export const ASSET_INCLUDE = {
+  file: { select: { checksum: true, width: true, height: true } },
+} as const;
+
+type AssetRow = {
+  key: string;
+  category: string;
+  status: string;
+  requiredSpec: string;
+  url: string | null;
+  width: number | null;
+  height: number | null;
+  altText: string | null;
+  credit: string | null;
+  focalX: number;
+  focalY: number;
+  file?: { checksum: string; width: number | null; height: number | null } | null;
+};
+
+function toAsset(asset: AssetRow | null): PublicAsset | null {
+  if (!asset) return null;
+  // An uploaded file wins over an external URL. The checksum in the path is
+  // what makes the response safe to cache for a year.
+  const url = asset.file
+    ? `/media/${encodeURIComponent(asset.key)}/${asset.file.checksum}`
+    : asset.url;
+  return {
+    key: asset.key,
+    category: asset.category,
+    status: asset.status as PublicAsset['status'],
+    requiredSpec: asset.requiredSpec,
+    url,
+    width: asset.file?.width ?? asset.width,
+    height: asset.file?.height ?? asset.height,
+    altText: asset.altText,
+    credit: asset.credit,
+    focalX: asset.focalX,
+    focalY: asset.focalY,
+  };
+}
+
+export const EVENT_SLUG = process.env.EVENT_SLUG ?? 'afro-beach-mtl-africa-2026';
+
+/** The register key of the organisers' own promotional artwork. */
+export const KEY_ARTWORK_KEY = 'EVENT-KEY-ARTWORK-01';
+
+export const getPublicEvent = cache(async (): Promise<PublicEvent | null> => {
+  const db = getPrisma();
+  const now = new Date();
+
+  // Loaded by key rather than from a column on Event: the artwork is one
+  // entry in the asset register like any other, and only an approved entry
+  // is ever served publicly.
+  // One query for every banner the configuration refers to. Unapproved
+  // artwork is left out here rather than filtered in the component, so a
+  // banner can never be published before it has been cleared.
+  const bannerRows = await db.mediaAsset.findMany({
+    where: { key: { in: SIDE_BANNER_ASSET_KEYS }, status: 'APPROVED' },
+    include: ASSET_INCLUDE,
+  });
+  const bannersByKey = new Map(bannerRows.map((row) => [row.key, row]));
+
+  const keyArtworkRow = await db.mediaAsset.findFirst({
+    where: { key: KEY_ARTWORK_KEY, status: 'APPROVED' },
+    include: ASSET_INCLUDE,
+  });
+
+  const event = await db.event.findUnique({
+    where: { slug: EVENT_SLUG },
+    include: {
+      heroAsset: { include: ASSET_INCLUDE },
+      floorPlanAsset: { include: ASSET_INCLUDE },
+      artists: {
+        where: { isPublished: true },
+        orderBy: { sortOrder: 'asc' },
+        include: { photo: { include: ASSET_INCLUDE } },
+      },
+      packages: {
+        where: { isPublished: true },
+        orderBy: { sortOrder: 'asc' },
+        include: {
+          photo: { include: ASSET_INCLUDE },
+          bottles: {
+            orderBy: { sortOrder: 'asc' },
+            include: { bottle: { include: { photo: { include: ASSET_INCLUDE } } } },
+          },
+          inclusions: { orderBy: { sortOrder: 'asc' } },
+          upgrades: { where: { isActive: true, approval: 'APPROVED' }, orderBy: { sortOrder: 'asc' } },
+        },
+      },
+      tickets: { where: { isPublished: true }, orderBy: { sortOrder: 'asc' } },
+      booths: { orderBy: { code: 'asc' }, include: { package: { select: { id: true, name: true } } } },
+      zones: { orderBy: { sortOrder: 'asc' } },
+      faqs: { where: { isPublished: true }, orderBy: { sortOrder: 'asc' } },
+      instructions: { where: { isActive: true }, orderBy: { sortOrder: 'asc' } },
+      policies: { orderBy: { title: 'asc' } },
+      sponsors: { orderBy: { sortOrder: 'asc' }, include: { logo: { include: ASSET_INCLUDE } } },
+      fxRates: { where: { base: 'USD', quote: 'GHS' }, orderBy: { capturedAt: 'desc' }, take: 1 },
+    },
+  });
+  if (!event || event.status === 'ARCHIVED') return null;
+
+  // Live reservations. An expired hold is not live, whatever its row still
+  // says — the sweeper releases it, but a customer must never be shown a booth
+  // as taken because a sweep has not run yet.
+  const liveReservations = await db.boothReservation.findMany({
+    where: {
+      status: { in: ['HELD', 'CONFIRMED'] },
+      booth: { eventId: event.id },
+      OR: [{ status: 'CONFIRMED' }, { status: 'HELD', heldUntil: { gt: now } }],
+    },
+    select: { boothId: true, status: true },
+  });
+  const reservedBy = new Map(liveReservations.map((row) => [row.boothId, row.status]));
+
+  const [logo, logoReversed, gallery] = await Promise.all([
+    db.mediaAsset.findUnique({ where: { key: 'BRAND-LOGO-PRIMARY' }, include: ASSET_INCLUDE }),
+    db.mediaAsset.findUnique({ where: { key: 'BRAND-LOGO-REVERSED' }, include: ASSET_INCLUDE }),
+    db.venueGalleryItem.findMany({
+      orderBy: { sortOrder: 'asc' },
+      include: { asset: { include: ASSET_INCLUDE } },
+    }),
+  ]);
+
+  const booths: PublicBooth[] = event.booths.map((booth) => {
+    const held = reservedBy.get(booth.id);
+    const state: PublicBooth['state'] = !booth.isSellable
+      ? 'UNAVAILABLE'
+      : held === 'CONFIRMED'
+        ? 'RESERVED'
+        : held === 'HELD'
+          ? 'HELD'
+          : 'AVAILABLE';
+    return {
+      id: booth.id,
+      code: booth.code,
+      section: booth.section,
+      packageId: booth.packageId,
+      packageName: booth.package?.name ?? null,
+      capacity: booth.capacity,
+      x: booth.x,
+      y: booth.y,
+      width: booth.width,
+      height: booth.height,
+      isAccessible: booth.isAccessible,
+      state,
+      provisional: booth.approval !== 'APPROVED',
+    };
+  });
+
+  const packages: PublicPackage[] = event.packages.map((pkg) => {
+    const own = booths.filter((booth) => booth.packageId === pkg.id);
+    return {
+      id: pkg.id,
+      slug: pkg.slug,
+      name: pkg.name,
+      subtitle: pkg.subtitle,
+      description: pkg.description,
+      priceUsdMinor: pkg.priceUsdMinor,
+      priceGhsMinor: pkg.priceGhsMinor,
+      minGuests: pkg.minGuests,
+      maxGuests: pkg.maxGuests,
+      bottleCount: pkg.bottleCount,
+      seatingNote: pkg.seatingNote,
+      admissionNote: pkg.admissionNote,
+      provisional: pkg.approval !== 'APPROVED',
+      photo: toAsset(pkg.photo),
+      bottles: pkg.bottles.map((entry) => ({
+        name: entry.bottle.name,
+        category: entry.bottle.category,
+        quantity: entry.quantity,
+        photo: toAsset(entry.bottle.photo),
+      })),
+      inclusions: pkg.inclusions.map((inclusion) => ({ label: inclusion.label, kind: inclusion.kind })),
+      upgrades: pkg.upgrades.map((upgrade) => ({
+        id: upgrade.id,
+        name: upgrade.name,
+        description: upgrade.description,
+        priceUsdMinor: upgrade.priceUsdMinor,
+        priceGhsMinor: upgrade.priceGhsMinor,
+        maxQuantity: upgrade.maxQuantity,
+      })),
+      availableBooths: own.filter((booth) => booth.state === 'AVAILABLE').length,
+      totalBooths: own.length,
+    };
+  });
+
+  const tickets: PublicTicket[] = event.tickets.map((ticket) => {
+    const priced = ticket.priceGhsMinor !== null && ticket.priceUsdMinor !== null;
+    const remaining = ticket.inventory === null ? null : Math.max(0, ticket.inventory - ticket.sold);
+    const soldOut = remaining !== null && remaining === 0;
+    const notYetOpen = ticket.salesStartAt !== null && ticket.salesStartAt > now;
+    const closed = ticket.salesEndAt !== null && ticket.salesEndAt < now;
+    const approved = ticket.approval === 'APPROVED';
+
+    // A category priced in one currency but not the other is not on sale,
+    // and says which half is missing: "pricing to be announced" next to a
+    // printed dollar price reads as a mistake rather than a fact.
+    const unavailableReason = !priced
+      ? ticket.priceUsdMinor !== null
+        ? 'Cedi price to be confirmed'
+        : ticket.priceGhsMinor !== null
+          ? 'Dollar price to be confirmed'
+          : 'Pricing to be announced'
+      : !approved
+        ? 'Pricing not yet confirmed'
+        : notYetOpen
+          ? `On sale from ${ticket.salesStartAt!.toISOString().slice(0, 10)}`
+          : closed
+            ? 'Sales closed'
+            : soldOut
+              ? 'Sold out'
+              : null;
+
+    return {
+      id: ticket.id,
+      slug: ticket.slug,
+      name: ticket.name,
+      description: ticket.description,
+      priceUsdMinor: ticket.priceUsdMinor,
+      priceGhsMinor: ticket.priceGhsMinor,
+      benefits: ticket.benefits,
+      maxPerOrder: ticket.maxPerOrder,
+      remaining,
+      onSale: unavailableReason === null,
+      soldOut,
+      unavailableReason,
+      provisional: !approved,
+    };
+  });
+
+  return {
+    id: event.id,
+    slug: event.slug,
+    name: event.name,
+    tagline: event.tagline,
+    startsAt: event.startsAt.toISOString(),
+    endsAt: event.endsAt.toISOString(),
+    doorsOpenAt: event.doorsOpenAt?.toISOString() ?? null,
+    salesMode: event.salesMode,
+    settlementCurrency: event.settlementCurrency,
+    venueName: event.venueName,
+    venueAddress: event.venueAddress,
+    venueCity: event.venueCity,
+    venueCountry: event.venueCountry,
+    venueWebsite: event.venueWebsite,
+    venueMapUrl: event.venueMapUrl,
+    minimumAge: event.minimumAge,
+    supportEmail: event.supportEmail,
+    supportPhone: event.supportPhone,
+    whatsappNumber: event.whatsappNumber,
+    instagramUrl: event.instagramUrl,
+    holdMinutes: event.holdMinutes,
+    heroAsset: toAsset(event.heroAsset),
+    // Suppressed when it is already the hero, so the slider can never show
+    // the same image twice.
+    sideBanners: [...SIDE_BANNERS]
+      .sort((a, b) => a.priority - b.priority)
+      .flatMap((banner) => {
+        const asset = toAsset(bannersByKey.get(banner.assetKey) ?? null);
+        if (!asset?.url) return [];
+        return [
+          {
+            assetKey: banner.assetKey,
+            name: banner.name,
+            role: banner.role,
+            slot: banner.slot,
+            destination: banner.destination,
+            asset,
+          },
+        ];
+      }),
+    keyArtwork:
+      keyArtworkRow && keyArtworkRow.id !== event.heroAssetId
+        ? toAsset(keyArtworkRow)
+        : null,
+    floorPlanAsset: toAsset(event.floorPlanAsset),
+    // Only an approved plan is served publicly, so only an approved plan is
+    // offered to the seating map — otherwise it would ask for an image the
+    // media route will answer with a 404.
+    floorPlanUrl:
+      event.floorPlanAsset?.status === 'APPROVED' ? (toAsset(event.floorPlanAsset)?.url ?? null) : null,
+    floorPlanAspect:
+      event.floorPlanAsset?.file?.width && event.floorPlanAsset.file.height
+        ? event.floorPlanAsset.file.width / event.floorPlanAsset.file.height
+        : null,
+    logo: toAsset(logo),
+    logoReversed: toAsset(logoReversed),
+    packages,
+    tickets,
+    artists: event.artists.map((artist) => ({
+      id: artist.id,
+      name: artist.name,
+      role: artist.role,
+      roleLabel: artist.roleLabel,
+      biography: artist.biography,
+      instagram: artist.instagram,
+      spotify: artist.spotify,
+      website: artist.website,
+      photo: toAsset(artist.photo),
+    })),
+    booths,
+    zones: event.zones.map((zone) => ({
+      id: zone.id,
+      kind: zone.kind,
+      label: zone.label,
+      x: zone.x,
+      y: zone.y,
+      width: zone.width,
+      height: zone.height,
+    })),
+    gallery: gallery.map((item) => ({ caption: item.caption, asset: toAsset(item.asset)! })),
+    faqs: event.faqs.map((faq) => ({
+      id: faq.id,
+      topic: faq.topic,
+      question: faq.question,
+      answer: faq.answer,
+    })),
+    // The organisers decide what is offered and what it is called; the
+    // checkout renders whatever is here rather than a hard-coded list.
+    paymentMethods: event.instructions.map((instruction) => ({
+      channel: instruction.method,
+      label: instruction.label,
+      summary: instruction.summary,
+    })),
+    policies: event.policies.map((policy) => ({ slug: policy.slug, title: policy.title })),
+    sponsors: event.sponsors.map((sponsor) => ({
+      name: sponsor.name,
+      url: sponsor.url,
+      logo: toAsset(sponsor.logo),
+    })),
+    ussdCode: (() => {
+      const momo = event.instructions.find(
+        (instruction) => instruction.method === 'MOBILE_MONEY' && instruction.isActive,
+      );
+      // A dial string is the only thing in those steps shaped like
+      // *123*4# — scanned for rather than parsed, so a step rewritten in
+      // the admin cannot break it.
+      for (const step of momo?.steps ?? []) {
+        for (const word of step.split(' ')) {
+          const token = word.trim();
+          if (token.startsWith('*') && token.endsWith('#') && token.length >= 5) return token;
+        }
+      }
+      return null;
+    })(),
+    ticketsUrl: (() => {
+      const card = event.instructions.find(
+        (instruction) => instruction.method === 'CARD' && instruction.isActive,
+      );
+      const url = card?.externalUrl?.trim();
+      // Only an absolute, secure address with nothing missing from it. A
+      // half-filled field must not become a broken link on a page that is
+      // telling somebody where to pay.
+      return url && url.startsWith('https://') && url.length > 'https://'.length + 3 && !url.includes(' ')
+        ? url
+        : null;
+    })(),
+    usdToGhs: event.fxRates[0] ? Number(event.fxRates[0].rate) : null,
+  };
+});

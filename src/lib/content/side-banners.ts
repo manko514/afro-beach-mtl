@@ -1,0 +1,81 @@
+/**
+ * The artist promotional banners that stand beside the page.
+ *
+ * A list rather than markup, so a new artist is a new entry and an uploaded
+ * file — never a redesign. Everything the brief asks a banner to carry is a
+ * field here: who it is, what they are doing, which side it stands on, the
+ * order it appears in, where it sends a visitor who clicks it, and whether the
+ * slot rotates between several artists.
+ *
+ * Each entry names an asset-register key. Nothing is published from this file
+ * on its own: the asset has to be uploaded, licensed and approved like every
+ * other image on the site, and a slot whose artwork is not approved simply
+ * does not appear.
+ *
+ * Rotation is set to eight seconds. A slot cycles only once it holds more than
+ * one approved banner, and a visitor who has asked their system for reduced
+ * motion is never rotated.
+ */
+
+export type SideBannerSlot = 'LEFT' | 'RIGHT';
+
+/** Where a click on the banner takes the visitor. */
+export type SideBannerDestination = 'TICKETS' | 'BOOTHS';
+
+export type SideBannerConfig = {
+  /** Asset register key for the 1:3 artwork. */
+  assetKey: string;
+  name: string;
+  /** What they are doing at the event, in the organisers' words. */
+  role: string;
+  slot: SideBannerSlot;
+  /** Lower comes first within a slot. */
+  priority: number;
+  destination: SideBannerDestination;
+};
+
+/**
+ * Milliseconds between banners in a slot that holds more than one. Null is off.
+ *
+ * Eight seconds, on the organisers' instruction. A slot holding a single
+ * approved banner never rotates and never sets a timer, so this does nothing
+ * visible until the rest of the lineup's artwork is uploaded — at which point
+ * each rail begins cycling on its own, except for a visitor who has asked
+ * their system for reduced motion.
+ */
+export const SIDE_BANNER_ROTATION: Record<SideBannerSlot, number | null> = {
+  LEFT: 8000,
+  RIGHT: 8000,
+};
+
+export const SIDE_BANNERS: SideBannerConfig[] = [
+  {
+    assetKey: 'ARTIST-BANNER-KWEKU-SMOKE-01',
+    name: 'Kweku Smoke',
+    role: 'Headliner, performing live',
+    slot: 'LEFT',
+    priority: 0,
+    destination: 'TICKETS',
+  },
+  {
+    assetKey: 'ARTIST-BANNER-DJ-DIMPLE-NIPPLE-01',
+    name: 'DJ Dimple Nipple',
+    role: 'International guest DJ',
+    slot: 'RIGHT',
+    priority: 0,
+    destination: 'TICKETS',
+  },
+  /*
+    The rest of the lineup goes here as its artwork arrives. Each one needs a
+    register entry in scripts/seed.ts and an approved 1:3 file; nothing else
+    changes.
+
+    { assetKey: 'ARTIST-BANNER-DJ-VYRUSKY-01',        name: 'DJ Vyrusky',        role: 'International DJ', slot: 'LEFT',  priority: 1, destination: 'TICKETS' },
+    { assetKey: 'ARTIST-BANNER-DJ-VIPER-01',          name: 'DJ Viper',          role: 'International DJ', slot: 'RIGHT', priority: 1, destination: 'TICKETS' },
+    { assetKey: 'ARTIST-BANNER-DJ-MOHTORIOUS-01',     name: 'DJ Mohtorious',     role: 'International DJ', slot: 'LEFT',  priority: 2, destination: 'TICKETS' },
+    { assetKey: 'ARTIST-BANNER-DJ-BELLA-WORLDWIDE-01', name: 'DJ Bella Worldwide', role: 'International DJ', slot: 'RIGHT', priority: 2, destination: 'TICKETS' },
+  */
+];
+
+/** Every asset key the banners refer to, for one query rather than several. */
+export const SIDE_BANNER_ASSET_KEYS = SIDE_BANNERS.map((banner) => banner.assetKey);

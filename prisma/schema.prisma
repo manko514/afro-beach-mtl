@@ -1,0 +1,922 @@
+// Afro Beach MTL Africa — data model.
+//
+// Money is always an integer number of minor units (cents / pesewas) plus an
+// explicit currency. There are no floats anywhere near a price.
+//
+// Commercial facts the organiser has not signed off carry approval = PROVISIONAL.
+// Nothing provisional may be sold while the event is in LIVE sales mode; the
+// release guard in src/lib/release-guard.ts enforces that and the admin
+// dashboard lists every blocker.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------- enums
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+/// Whether the organiser has signed the commercial detail off.
+enum Approval {
+  PROVISIONAL
+  APPROVED
+}
+
+enum SalesMode {
+  /// Payments go to the provider's test keys. Orders are marked as tests.
+  SANDBOX
+  /// Real money.
+  LIVE
+}
+
+enum ArtistRole {
+  HEADLINE_PERFORMANCE
+  HOST
+  DJ
+}
+
+enum Currency {
+  USD
+  GHS
+}
+
+enum ReservationStatus {
+  HELD
+  CONFIRMED
+  RELEASED
+  CANCELLED
+}
+
+enum OrderStatus {
+  DRAFT
+  PENDING_PAYMENT
+  PARTIALLY_PAID
+  PAID
+  CANCELLED
+  EXPIRED
+  REFUNDED
+}
+
+enum OrderItemKind {
+  BOOTH_PACKAGE
+  TICKET
+  UPGRADE
+}
+
+enum PaymentProvider {
+  PAYSTACK
+  HUBTEL
+  FLUTTERWAVE
+  BANK_TRANSFER
+  SANDBOX
+  /// Mobile money paid by USSD, a card paid on VeeTickets, cash at the door —
+  /// anything a person confirms rather than an API.
+  OFFLINE
+}
+
+enum PaymentMethod {
+  CARD
+  MOBILE_MONEY
+  BANK_TRANSFER
+}
+
+enum PaymentStatus {
+  INITIATED
+  PENDING
+  SUCCEEDED
+  FAILED
+  ABANDONED
+  REVERSED
+}
+
+enum RefundStatus {
+  REQUESTED
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum StaffRole {
+  SUPER_ADMIN
+  ADMIN
+  FINANCE
+  CONTENT_EDITOR
+  DOOR_SUPERVISOR
+  DOOR_STAFF
+}
+
+enum PartnerOrganisation {
+  AFRO_BEACH_MTL
+  STEELBULL_SYNERGY
+}
+
+enum PromoType {
+  PERCENTAGE
+  FIXED_AMOUNT
+}
+
+enum CheckInResult {
+  ADMITTED
+  DUPLICATE_BLOCKED
+  OVER_ALLOWANCE_BLOCKED
+  INVALID
+  SUPERVISOR_OVERRIDE
+}
+
+enum CredentialKind {
+  TICKET
+  BOOTH
+}
+
+/// Where an image stands in the asset register.
+enum AssetStatus {
+  /// Nothing supplied yet — the site renders a labelled placeholder.
+  REQUIRED
+  /// Supplied but not cleared for publication.
+  SUPPLIED
+  /// Cleared for publication; the site renders it.
+  APPROVED
+}
+
+enum AssetCategory {
+  VENUE
+  BOTTLE_SERVICE
+  ARTIST
+  LOGO
+  SPONSOR
+  FLOOR_PLAN
+}
+
+enum ZoneKind {
+  STAGE
+  DJ_BOOTH
+  DANCE_FLOOR
+  ENTRANCE
+  EXIT
+  BAR
+  FACILITY
+}
+
+// ---------------------------------------------------------------- event & content
+
+model Event {
+  id                 String      @id @default(cuid())
+  slug               String      @unique
+  name               String
+  tagline            String
+  startsAt           DateTime
+  endsAt             DateTime
+  doorsOpenAt        DateTime?
+  timezone           String      @default("Africa/Accra")
+  status             EventStatus @default(DRAFT)
+  salesMode          SalesMode   @default(SANDBOX)
+  settlementCurrency Currency    @default(GHS)
+  venueName          String
+  venueAddress       String
+  venueCity          String
+  venueCountry       String
+  venueWebsite       String?
+  venueMapUrl        String?
+  venueLatitude      Float?
+  venueLongitude     Float?
+  minimumAge         Int         @default(18)
+  supportEmail       String
+  supportPhone       String
+  whatsappNumber     String?
+  instagramUrl       String?
+  /// Minutes an unpaid booth hold survives before it is released.
+  holdMinutes        Int         @default(20)
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  packages         BoothPackage[]
+  tickets          TicketCategory[]
+  artists          Artist[]
+  booths           Booth[]
+  zones            FloorPlanZone[]
+  orders           Order[]
+  faqs             FaqEntry[]
+  instructions     PaymentInstruction[]
+  policies         Policy[]
+  sponsors         Sponsor[]
+  promoCodes       PromoCode[]
+  fxRates          FxRate[]
+  floorPlanAsset   MediaAsset?          @relation("EventFloorPlan", fields: [floorPlanAssetId], references: [id])
+  floorPlanAssetId String?
+  heroAsset        MediaAsset?          @relation("EventHero", fields: [heroAssetId], references: [id])
+  heroAssetId      String?
+}
+
+/// Every image the site needs, whether or not it exists yet.
+/// This table *is* the asset register.
+model MediaAsset {
+  id           String        @id @default(cuid())
+  /// Stable human key used in code and in the register, e.g. ALORA-HERO-01.
+  key          String        @unique
+  category     AssetCategory
+  status       AssetStatus   @default(REQUIRED)
+  /// What the organiser must supply: subject, orientation, minimum pixels.
+  requiredSpec String
+  /// Set only once a real, licensed file has been uploaded.
+  url          String?
+  width        Int?
+  height       Int?
+  altText      String?
+  credit       String?
+  /// Where the subject of the photograph is, as a percentage of the image.
+  /// Every frame on the site crops differently — a hero is a letterbox on a
+  /// desktop and a portrait on a phone — so the interesting part has to be
+  /// nameable, or a face ends up half out of shot on one device and not the
+  /// other. 50/50 is the centre and behaves exactly as before.
+  focalX       Int           @default(50)
+  focalY       Int           @default(50)
+  /// Licence or written permission reference. Required before APPROVED.
+  licenceRef   String?
+  sortOrder    Int           @default(0)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  /// A file uploaded through the admin and held in the database. Takes
+  /// precedence over `url`, which remains for images hosted elsewhere.
+  file   MediaFile? @relation(fields: [fileId], references: [id], onDelete: SetNull)
+  fileId String?    @unique
+
+  eventsHero      Event[]            @relation("EventHero")
+  eventsFloorPlan Event[]            @relation("EventFloorPlan")
+  artists         Artist[]
+  packages        BoothPackage[]
+  bottles         Bottle[]
+  sponsors        Sponsor[]
+  galleryOf       VenueGalleryItem[]
+}
+
+/// An uploaded image, stored in Postgres rather than an object store.
+///
+/// For thirty photographs on a one-off event site this is the right trade: no
+/// bucket to provision, no second set of credentials to leak, no CORS rules,
+/// and the bytes are covered by the same backup and the same access control as
+/// everything else. It would be the wrong trade for user-generated uploads at
+/// any volume — that is what object storage is for.
+model MediaFile {
+  id                String        @id @default(cuid())
+  contentType       String
+  byteSize          Int
+  /// Parsed from the file itself where the format allows, never from the client.
+  width             Int?
+  height            Int?
+  /// SHA-256 of the bytes. It appears in the URL, which makes every response
+  /// immutable and lets it be cached for a year.
+  checksum          String
+  data              Bytes
+  originalName      String?
+  uploadedAt        DateTime      @default(now())
+  uploadedBy        StaffAccount? @relation(fields: [uploadedByStaffId], references: [id])
+  uploadedByStaffId String?
+
+  asset MediaAsset?
+
+  @@index([checksum])
+}
+
+model VenueGalleryItem {
+  id        String     @id @default(cuid())
+  asset     MediaAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  assetId   String
+  caption   String?
+  sortOrder Int        @default(0)
+}
+
+model Artist {
+  id          String      @id @default(cuid())
+  event       Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId     String
+  name        String
+  role        ArtistRole
+  /// "Special live performance", "Hosted by", "International DJ" — shown above the name.
+  roleLabel   String
+  biography   String?
+  instagram   String?
+  spotify     String?
+  website     String?
+  sortOrder   Int         @default(0)
+  isPublished Boolean     @default(true)
+  photo       MediaAsset? @relation(fields: [photoId], references: [id])
+  photoId     String?
+
+  @@unique([eventId, name])
+  @@index([eventId, sortOrder])
+}
+
+model Sponsor {
+  id        String      @id @default(cuid())
+  event     Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId   String
+  name      String
+  url       String?
+  sortOrder Int         @default(0)
+  logo      MediaAsset? @relation(fields: [logoId], references: [id])
+  logoId    String?
+
+  @@unique([eventId, name])
+}
+
+model FaqEntry {
+  id          String   @id @default(cuid())
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId     String
+  topic       String
+  question    String
+  answer      String
+  approval    Approval @default(PROVISIONAL)
+  sortOrder   Int      @default(0)
+  isPublished Boolean  @default(true)
+
+  @@index([eventId, sortOrder])
+}
+
+/// What a customer is told to do to pay.
+///
+/// This event takes no money online: a Ghanaian buyer dials a USSD code and
+/// pays by mobile money, an international buyer pays by card on VeeTickets.
+/// Both end with a person checking that the money arrived. So the "payment
+/// integration" that matters here is a set of instructions that must be exactly
+/// right and must be editable by the organisers without a deployment — a wrong
+/// digit in a merchant number is money sent to a stranger.
+///
+/// `steps` may contain {amount}, {reference} and {event}, substituted when the
+/// instructions are rendered.
+model PaymentInstruction {
+  id          String        @id @default(cuid())
+  event       Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId     String
+  method      PaymentMethod
+  /// The option label at checkout, e.g. "Mobile money (MTN, Telecel, AT)".
+  label       String
+  /// One line beneath it.
+  summary     String
+  /// The heading on the instruction screen.
+  heading     String
+  /// Ordered steps, shown as a numbered list.
+  steps       String[]
+  /// Anything that follows the steps.
+  note        String?
+  /// Where the customer is sent, for the card route.
+  externalUrl String?
+  isActive    Boolean       @default(true)
+  approval    Approval      @default(PROVISIONAL)
+  sortOrder   Int           @default(0)
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([eventId, method])
+  @@index([eventId, sortOrder])
+}
+
+model Policy {
+  id        String   @id @default(cuid())
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId   String
+  /// privacy | terms | refunds | cancellation | reservation-conditions
+  slug      String
+  title     String
+  body      String
+  approval  Approval @default(PROVISIONAL)
+  updatedAt DateTime @updatedAt
+
+  @@unique([eventId, slug])
+}
+
+// ---------------------------------------------------------------- commercial catalogue
+
+model BoothPackage {
+  id            String      @id @default(cuid())
+  event         Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId       String
+  slug          String
+  name          String
+  subtitle      String
+  description   String
+  priceUsdMinor Int
+  priceGhsMinor Int
+  minGuests     Int
+  maxGuests     Int
+  bottleCount   Int
+  seatingNote   String?
+  admissionNote String?
+  approval      Approval    @default(PROVISIONAL)
+  isPublished   Boolean     @default(true)
+  sortOrder     Int         @default(0)
+  photo         MediaAsset? @relation(fields: [photoId], references: [id])
+  photoId       String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  bottles    PackageBottle[]
+  inclusions PackageInclusion[]
+  upgrades   PackageUpgrade[]
+  booths     Booth[]
+  orderItems OrderItem[]
+
+  @@unique([eventId, slug])
+  @@index([eventId, sortOrder])
+}
+
+model Bottle {
+  id       String      @id @default(cuid())
+  name     String      @unique
+  category String
+  volumeMl Int?
+  photo    MediaAsset? @relation(fields: [photoId], references: [id])
+  photoId  String?
+
+  packages      PackageBottle[]
+  upgradeOffers PackageUpgrade[]
+}
+
+model PackageBottle {
+  id        String       @id @default(cuid())
+  package   BoothPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  packageId String
+  bottle    Bottle       @relation(fields: [bottleId], references: [id])
+  bottleId  String
+  quantity  Int
+  sortOrder Int          @default(0)
+
+  @@unique([packageId, bottleId])
+}
+
+model PackageInclusion {
+  id        String       @id @default(cuid())
+  package   BoothPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  packageId String
+  label     String
+  /// mixers | admission | seating | service | amenity
+  kind      String       @default("amenity")
+  sortOrder Int          @default(0)
+}
+
+/// Optional paid extras an administrator has approved for a package.
+model PackageUpgrade {
+  id            String       @id @default(cuid())
+  package       BoothPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  packageId     String
+  name          String
+  description   String?
+  priceUsdMinor Int
+  priceGhsMinor Int
+  /// Caps how many of this upgrade one order may add.
+  maxQuantity   Int          @default(4)
+  isActive      Boolean      @default(true)
+  approval      Approval     @default(PROVISIONAL)
+  bottle        Bottle?      @relation(fields: [bottleId], references: [id])
+  bottleId      String?
+  sortOrder     Int          @default(0)
+
+  orderItems OrderItem[]
+
+  @@unique([packageId, name])
+}
+
+model TicketCategory {
+  id            String    @id @default(cuid())
+  event         Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId       String
+  slug          String
+  name          String
+  description   String?
+  /// Null until the organiser supplies an approved price. Null = not on sale.
+  priceUsdMinor Int?
+  priceGhsMinor Int?
+  salesStartAt  DateTime?
+  salesEndAt    DateTime?
+  /// Null = unlimited.
+  inventory     Int?
+  sold          Int       @default(0)
+  maxPerOrder   Int       @default(10)
+  benefits      String[]
+  approval      Approval  @default(PROVISIONAL)
+  isPublished   Boolean   @default(true)
+  sortOrder     Int       @default(0)
+
+  orderItems OrderItem[]
+
+  @@unique([eventId, slug])
+  @@index([eventId, sortOrder])
+}
+
+// ---------------------------------------------------------------- floor plan & booths
+
+model FloorPlanZone {
+  id        String   @id @default(cuid())
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId   String
+  kind      ZoneKind
+  label     String
+  /// Percentages of the plan viewport, 0–100. Resolution independent.
+  x         Float
+  y         Float
+  width     Float
+  height    Float
+  sortOrder Int      @default(0)
+
+  @@index([eventId])
+}
+
+model Booth {
+  id                String        @id @default(cuid())
+  event             Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId           String
+  /// Printed booth number, e.g. "A12".
+  code              String
+  section           String
+  package           BoothPackage? @relation(fields: [packageId], references: [id])
+  packageId         String?
+  capacity          Int
+  x                 Float
+  y                 Float
+  width             Float         @default(4)
+  height            Float         @default(4)
+  isAccessible      Boolean       @default(false)
+  /// False takes the booth off sale entirely (production, damaged, comped).
+  isSellable        Boolean       @default(true)
+  unavailableReason String?
+  /// Provisional until the approved floor plan is loaded.
+  approval          Approval      @default(PROVISIONAL)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  reservations BoothReservation[]
+
+  @@unique([eventId, code])
+  @@index([eventId, packageId])
+}
+
+// ---------------------------------------------------------------- customers & orders
+
+model Customer {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  fullName       String
+  phoneE164      String
+  countryCode    String?
+  marketingOptIn Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  orders Order[]
+}
+
+model Order {
+  id         String      @id @default(cuid())
+  /// Human reference printed on confirmations, e.g. ABM-7Q4K2D.
+  reference  String      @unique
+  event      Event       @relation(fields: [eventId], references: [id])
+  eventId    String
+  customer   Customer    @relation(fields: [customerId], references: [id])
+  customerId String
+  status     OrderStatus @default(DRAFT)
+
+  /// Currency the customer is actually charged in.
+  currency            Currency
+  subtotalMinor       Int       @default(0)
+  discountMinor       Int       @default(0)
+  feeMinor            Int       @default(0)
+  totalMinor          Int       @default(0)
+  amountPaidMinor     Int       @default(0)
+  amountRefundedMinor Int       @default(0)
+  /// Deposit-only orders owe the balance by this date.
+  isDeposit           Boolean   @default(false)
+  balanceDueAt        DateTime?
+
+  /// The display rate used, frozen when the order was created.
+  fxRate       Decimal?  @db.Decimal(14, 6)
+  fxCapturedAt DateTime?
+
+  /// SANDBOX orders are tests and are excluded from revenue reporting.
+  salesMode SalesMode @default(SANDBOX)
+
+  promoCode    PromoCode? @relation(fields: [promoCodeId], references: [id])
+  promoCodeId  String?
+  referralCode String?
+  utmSource    String?
+  utmMedium    String?
+  utmCampaign  String?
+
+  notes            String?
+  /// Set when staff raise the order by hand in the admin dashboard.
+  createdByStaff   StaffAccount? @relation("OrderCreatedBy", fields: [createdByStaffId], references: [id])
+  createdByStaffId String?
+
+  expiresAt   DateTime?
+  paidAt      DateTime?
+  cancelledAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  items        OrderItem[]
+  reservations BoothReservation[]
+  payments     Payment[]
+  refunds      Refund[]
+  credentials  Credential[]
+
+  @@index([eventId, status])
+  @@index([customerId])
+}
+
+model OrderItem {
+  id             String        @id @default(cuid())
+  order          Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId        String
+  kind           OrderItemKind
+  description    String
+  quantity       Int           @default(1)
+  unitPriceMinor Int
+  lineTotalMinor Int
+  currency       Currency
+
+  package   BoothPackage?   @relation(fields: [packageId], references: [id])
+  packageId String?
+  ticket    TicketCategory? @relation(fields: [ticketId], references: [id])
+  ticketId  String?
+  upgrade   PackageUpgrade? @relation(fields: [upgradeId], references: [id])
+  upgradeId String?
+
+  @@index([orderId])
+}
+
+model BoothReservation {
+  id             String            @id @default(cuid())
+  booth          Booth             @relation(fields: [boothId], references: [id])
+  boothId        String
+  order          Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId        String
+  status         ReservationStatus @default(HELD)
+  guestAllowance Int
+  heldUntil      DateTime
+  confirmedAt    DateTime?
+  releasedAt     DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([boothId, status])
+  @@index([orderId])
+  @@index([status, heldUntil])
+}
+
+model PromoCode {
+  id               String    @id @default(cuid())
+  event            Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId          String
+  code             String
+  type             PromoType
+  /// Basis points for PERCENTAGE (1000 = 10%), minor units for FIXED_AMOUNT.
+  value            Int
+  currency         Currency?
+  maxRedemptions   Int?
+  redemptions      Int       @default(0)
+  startsAt         DateTime?
+  endsAt           DateTime?
+  appliesToTickets Boolean   @default(true)
+  appliesToBooths  Boolean   @default(false)
+  /// Influencer / affiliate attribution.
+  referralOwner    String?
+  isActive         Boolean   @default(true)
+
+  orders Order[]
+
+  @@unique([eventId, code])
+}
+
+// ---------------------------------------------------------------- money movement
+
+model Payment {
+  id                String          @id @default(cuid())
+  order             Order           @relation(fields: [orderId], references: [id])
+  orderId           String
+  provider          PaymentProvider
+  method            PaymentMethod
+  status            PaymentStatus   @default(INITIATED)
+  /// What the provider actually charged.
+  currency          Currency
+  amountMinor       Int
+  /// Provider's own fee, recorded from the verification payload.
+  feeMinor          Int?
+  /// Provider's reference. Unique per provider — the idempotency key for webhooks.
+  providerReference String
+  authorizationUrl  String?
+  /// Verified server-side, never trusted from the browser.
+  verifiedAt        DateTime?
+  failureReason     String?
+  /// Raw provider payload, for reconciliation. Never contains a PAN or CVV.
+  providerPayload   Json?
+  salesMode         SalesMode       @default(SANDBOX)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  refunds Refund[]
+
+  @@unique([provider, providerReference])
+  @@index([orderId])
+  @@index([status])
+}
+
+model Refund {
+  id                 String        @id @default(cuid())
+  order              Order         @relation(fields: [orderId], references: [id])
+  orderId            String
+  payment            Payment?      @relation(fields: [paymentId], references: [id])
+  paymentId          String?
+  status             RefundStatus  @default(REQUESTED)
+  currency           Currency
+  amountMinor        Int
+  reason             String
+  providerReference  String?
+  requestedBy        StaffAccount? @relation("RefundRequestedBy", fields: [requestedByStaffId], references: [id])
+  requestedByStaffId String?
+  completedAt        DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  @@index([orderId])
+}
+
+/// Every webhook body we have already processed. The unique key makes a
+/// replayed or duplicated delivery a no-op.
+model WebhookEvent {
+  id          String          @id @default(cuid())
+  provider    PaymentProvider
+  externalId  String
+  eventType   String
+  signatureOk Boolean
+  processedAt DateTime?
+  payload     Json
+  createdAt   DateTime        @default(now())
+
+  @@unique([provider, externalId])
+}
+
+model FxRate {
+  id         String   @id @default(cuid())
+  event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId    String
+  base       Currency
+  quote      Currency
+  rate       Decimal  @db.Decimal(14, 6)
+  source     String
+  capturedAt DateTime @default(now())
+
+  @@index([eventId, base, quote, capturedAt])
+}
+
+// ---------------------------------------------------------------- credentials & check-in
+
+model Credential {
+  id             String         @id @default(cuid())
+  order          Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId        String
+  kind           CredentialKind
+  /// SHA-256 of the issued token. The token itself is never stored.
+  tokenHash      String         @unique
+  /// Short code a door supervisor can type when a camera will not read.
+  shortCode      String         @unique
+  label          String
+  boothCode      String?
+  /// How many people this credential admits.
+  maxAdmissions  Int            @default(1)
+  usedAdmissions Int            @default(0)
+  revokedAt      DateTime?
+  createdAt      DateTime       @default(now())
+
+  checkIns CheckIn[]
+
+  @@index([orderId])
+}
+
+model CheckIn {
+  id             String        @id @default(cuid())
+  credential     Credential    @relation(fields: [credentialId], references: [id], onDelete: Cascade)
+  credentialId   String
+  result         CheckInResult
+  guestsAdmitted Int           @default(0)
+  staff          StaffAccount  @relation(fields: [staffId], references: [id])
+  staffId        String
+  supervisor     StaffAccount? @relation("CheckInSupervisor", fields: [supervisorId], references: [id])
+  supervisorId   String?
+  overrideReason String?
+  /// Set by the offline scanner so a replayed sync is a no-op.
+  clientEventId  String?       @unique
+  deviceLabel    String?
+  scannedAt      DateTime
+  recordedAt     DateTime      @default(now())
+
+  @@index([credentialId])
+  @@index([scannedAt])
+}
+
+// ---------------------------------------------------------------- people & security
+
+model StaffAccount {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  fullName       String
+  role           StaffRole
+  /// scrypt, stored as algorithm$params$salt$hash. Never a plain password.
+  passwordHash   String
+  /// Base32 TOTP secret. Required for every role that can see money.
+  totpSecret     String?
+  totpEnrolledAt DateTime?
+  isActive       Boolean   @default(true)
+  lastLoginAt    DateTime?
+  failedAttempts Int       @default(0)
+  lockedUntil    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  sessions           Session[]
+  auditLogs          AuditLog[]
+  checkIns           CheckIn[]
+  supervisedCheckIns CheckIn[]   @relation("CheckInSupervisor")
+  ordersCreated      Order[]     @relation("OrderCreatedBy")
+  refundsRequested   Refund[]    @relation("RefundRequestedBy")
+  mediaUploads       MediaFile[]
+}
+
+model PartnerAccount {
+  id             String              @id @default(cuid())
+  email          String              @unique
+  fullName       String
+  organisation   PartnerOrganisation
+  passwordHash   String
+  totpSecret     String?
+  totpEnrolledAt DateTime?
+  isActive       Boolean             @default(true)
+  lastLoginAt    DateTime?
+  failedAttempts Int                 @default(0)
+  lockedUntil    DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  sessions Session[]
+}
+
+model Session {
+  id           String          @id @default(cuid())
+  /// SHA-256 of the session token held in the cookie.
+  tokenHash    String          @unique
+  staff        StaffAccount?   @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  staffId      String?
+  partner      PartnerAccount? @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  partnerId    String?
+  /// False until the second factor has been presented.
+  mfaSatisfied Boolean         @default(false)
+  csrfSecret   String
+  ipAddress    String?
+  userAgent    String?
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  createdAt    DateTime        @default(now())
+  lastSeenAt   DateTime        @default(now())
+
+  @@index([staffId])
+  @@index([partnerId])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id         String        @id @default(cuid())
+  /// e.g. order.refund, package.update, checkin.override
+  action     String
+  entity     String
+  entityId   String?
+  staff      StaffAccount? @relation(fields: [staffId], references: [id])
+  staffId    String?
+  actorLabel String
+  ipAddress  String?
+  before     Json?
+  after      Json?
+  createdAt  DateTime      @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+/// Fixed-window rate limiting, shared across server instances.
+/// An in-memory counter is worthless the moment there is more than one node.
+model RateLimit {
+  id          String   @id @default(cuid())
+  bucket      String
+  windowStart DateTime
+  count       Int      @default(0)
+
+  @@unique([bucket, windowStart])
+  @@index([windowStart])
+}

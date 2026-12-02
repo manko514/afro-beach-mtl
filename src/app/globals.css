@@ -1,0 +1,271 @@
+@import 'tailwindcss';
+
+/*
+  Afro Beach MTL Africa — design tokens.
+
+  The palette is the organisers' coastal scheme, exactly: sea teal for the
+  air, petrol for authority, warm ivory for breathing room. Nothing is added
+  to it — no gradient, no glow, no metallic, no gold. Every colour on the site
+  resolves to one of these names, so the scheme is changed here and nowhere
+  else.
+
+  Names are roles rather than hues. `surface` is "the quieter background",
+  not "ivory"; a section asks for the role it means, which is why swapping the
+  whole palette is a change to this block alone.
+*/
+
+@theme {
+  /* Backgrounds, lightest first. */
+  --color-canvas: #ffffff;
+  --color-surface: #f7f6f2;
+  --color-aqua: #ddf5f1;
+  --color-teal: #a8e6df;
+  --color-seafoam: #76c9bf;
+
+  /* The dark end: petrol, never black, for any surface a visitor reads on. */
+  --color-petrol: #103e40;
+  --color-petrol-hover: #092c2e;
+
+  /* Type and lines. */
+  --color-ink: #111111;
+  --color-ink-muted: #667573;
+  --color-line: #d8e2df;
+
+  /* Rules and small caps labels. Petrol, so there is one accent, not two. */
+  --color-accent: #103e40;
+
+  --font-sans: var(--font-inter), 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), 'Helvetica Neue', Helvetica, Arial,
+    sans-serif;
+
+  /* Minimal rounding: enough to look drawn, never enough to look like a pill. */
+  --radius-button: 6px;
+  --radius-card: 4px;
+
+  /* Mobile gutter. Widened per breakpoint in the base layer below. */
+  --spacing-gutter: 1.25rem;
+}
+
+@keyframes abm-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  /* The page gutter grows with the window rather than staying at a phone's
+     margin on a desktop. Overridden here rather than in @theme because a
+     theme value cannot vary by breakpoint. */
+  @media (min-width: 768px) {
+    :root {
+      --spacing-gutter: 2rem;
+    }
+  }
+  @media (min-width: 1280px) {
+    :root {
+      --spacing-gutter: 4rem;
+    }
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* The sticky header must not cover the heading an anchor lands on. */
+    scroll-padding-top: 5.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  @media (min-width: 1024px) {
+    body {
+      font-size: 1.0625rem;
+    }
+  }
+
+  /* A focus ring that is always visible against both the light and the petrol
+     surfaces, because an outline that disappears on the hero is not a focus
+     indicator. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-petrol);
+    outline-offset: 2px;
+    border-radius: 1px;
+  }
+
+  .on-dark :where(a, button, [tabindex]):focus-visible {
+    outline-color: #ffffff;
+  }
+
+  ::selection {
+    background: var(--color-petrol);
+    color: #ffffff;
+  }
+}
+
+@layer components {
+  /* Editorial headline: Manrope, tight leading, slight negative tracking,
+     never italic. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+
+  /* The small caps label that sits above every section heading. */
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+  }
+
+  .on-dark .eyebrow {
+    color: var(--color-teal);
+  }
+
+  .rule-accent {
+    width: 3.5rem;
+    height: 2px;
+    background: var(--color-accent);
+  }
+
+  .on-dark .rule-accent {
+    background: var(--color-teal);
+  }
+
+  /* ---------------------------------------------------------------- buttons
+
+     Four shapes of one button. Petrol is the action colour everywhere, except
+     on petrol itself, where the inverted button carries the same weight in
+     teal. Transitions are short and only on colour: nothing scales, nothing
+     bounces, nothing glows. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    padding: 0 1.75rem;
+    border-radius: var(--radius-button);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    border: 1px solid transparent;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      border-color 180ms ease;
+    cursor: pointer;
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .btn-primary {
+    background: var(--color-petrol);
+    color: #ffffff;
+    border-color: var(--color-petrol);
+  }
+  .btn-primary:not(:disabled):hover {
+    background: var(--color-petrol-hover);
+    border-color: var(--color-petrol-hover);
+  }
+
+  .btn-secondary {
+    background: var(--color-canvas);
+    color: var(--color-petrol);
+    border-color: var(--color-line);
+  }
+  .btn-secondary:not(:disabled):hover {
+    background: var(--color-aqua);
+    border-color: var(--color-seafoam);
+  }
+
+  /* The outline button. Named quiet because that is the job it does. */
+  .btn-quiet {
+    background: transparent;
+    color: var(--color-petrol);
+    border-color: var(--color-petrol);
+  }
+  .btn-quiet:not(:disabled):hover {
+    background: var(--color-petrol);
+    color: #ffffff;
+  }
+
+  /* On petrol, where a petrol button would be invisible. */
+  .btn-inverted {
+    background: var(--color-teal);
+    color: var(--color-petrol);
+    border-color: var(--color-teal);
+  }
+  .btn-inverted:not(:disabled):hover {
+    background: #ffffff;
+    border-color: #ffffff;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    margin-bottom: 0.375rem;
+  }
+
+  .field {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0 0.875rem;
+    background: #ffffff;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+  }
+  .field::placeholder {
+    color: var(--color-ink-muted);
+  }
+  .field:focus {
+    border-color: var(--color-petrol);
+  }
+  .field[aria-invalid='true'] {
+    border-color: #b42318;
+  }
+
+  /* The page measure: 1440px, with a gutter that grows with the window. */
+  .shell {
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: var(--spacing-gutter);
+  }
+}

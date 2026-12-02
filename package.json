@@ -1,0 +1,49 @@
+{
+  "name": "afro-beach-mtl-africa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Afro Beach MTL Africa — event site, VIP booth reservations, ticketing, checkout, admin, partner reporting and event check-in.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "next dev -p 3065",
+    "build": "next build",
+    "start": "next start -p 3065",
+    "lint": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "db:dev": "node scripts/dev-db.mjs",
+    "db:generate": "prisma generate",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "node --import tsx scripts/seed.ts",
+    "db:migration": "node scripts/build-migration.mjs",
+    "docs:assets": "node --import tsx scripts/dev/asset-register.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "next": "16.2.7",
+    "qrcode": "^1.5.4",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.16",
+    "@electric-sql/pglite-socket": "^0.2.19",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "prisma": "^6.19.0",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4",
+    "tsx": "^4.19.2",
+    "typescript": "^5",
+    "vitest": "^3.2.4"
+  }
+}
