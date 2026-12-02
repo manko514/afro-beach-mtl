@@ -10,7 +10,7 @@ import { SiteHeader } from '@/components/site/SiteHeader';
 import { ReserveButton, TicketsButton, ViewPackageButton } from '@/components/site/Buttons';
 import { BrowsablePlan } from '@/components/site/BrowsablePlan';
 import { Photo } from '@/components/media/Photo';
-import { HeroIntro } from '@/components/site/HeroIntro';
+import { HeroSlider } from '@/components/site/HeroSlider';
 import { SideBannerCards, SideBannerRail } from '@/components/site/SideBanner';
 import { HowToBuy } from '@/components/site/HowToBuy';
 import { SIDE_BANNER_ROTATION } from '@/lib/content/side-banners';
@@ -198,12 +198,7 @@ export default async function HomePage() {
               HeroSlider renders it on its own with no controls at all.
             */}
             <section id="home">
-              <HeroIntro
-                src="/media/afro-beach-mtl-africa.mp4"
-                poster="/media/afro-beach-mtl-africa-poster.webp"
-                labels={heroLabels}
-                slides={heroSlides}
-              />
+              <HeroSlider labels={heroLabels} slides={heroSlides} />
             </section>
 
             {/* ------------------------------------------------ experience */}
