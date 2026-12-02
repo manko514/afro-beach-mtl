@@ -10,28 +10,41 @@ import { useEffect, useRef, useState } from 'react';
  * their system for reduced motion gets the still frame and a button instead:
  * autoplay is exactly the continuous motion that preference exists to stop.
  *
- * The footage is 478px wide, shot upright for social. Filling a desktop hero
- * means enlarging it well past its own resolution and cropping the top and
- * bottom away, so it will look soft on a large screen. That is the file, not
- * the frame — a higher-resolution master would fix it with no change here.
+ * **Two files, one for each shape of screen.** The reel the organisers shot
+ * is 478px wide and upright, which is right for a phone and wrong for a
+ * desktop: filling a landscape hero with it means enlarging it past its own
+ * resolution and cropping two thirds of the frame away. So a landscape
+ * master, when there is one, is used from 768px up and the upright reel
+ * stays on phones, which is how the footage was framed in the first place.
+ *
+ * With no landscape file the component behaves exactly as before, so the
+ * hero does not wait on it.
  */
 export function HeroVideo({
   src,
+  srcWide,
   poster,
+  posterWide,
   label,
 }: {
   src: string;
+  /** A landscape cut, used from 768px up. Omit until there is one. */
+  srcWide?: string;
   poster: string;
+  posterWide?: string;
   label: string;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const [reduced, setReduced] = useState(false);
   const [started, setStarted] = useState(false);
   const [muted, setMuted] = useState(true);
+  // Which poster to show. Resolved after mount so the server and the first
+  // paint agree on one of them rather than disagreeing about the window.
+  const [wide, setWide] = useState(false);
 
   useEffect(() => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReduced(query.matches);
+    setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    setWide(window.matchMedia('(min-width: 768px)').matches);
   }, []);
 
   return (
@@ -39,7 +52,7 @@ export function HeroVideo({
       <video
         ref={video}
         className="h-full w-full object-cover"
-        poster={poster}
+        poster={wide && posterWide ? posterWide : poster}
         preload={reduced ? 'none' : 'auto'}
         autoPlay={!reduced}
         loop
@@ -47,6 +60,9 @@ export function HeroVideo({
         playsInline
         onPlay={() => setStarted(true)}
       >
+        {/* Order matters: the browser takes the first source whose media
+            query matches, so the landscape cut has to come first. */}
+        {srcWide ? <source src={srcWide} media="(min-width: 768px)" type="video/mp4" /> : null}
         <source src={src} type="video/mp4" />
       </video>
 
