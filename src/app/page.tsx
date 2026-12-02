@@ -756,13 +756,12 @@ function ArtistLinks({
 }
 
 /**
- * The top of the page: the event in words on sea teal, the venue in a
- * photograph beside it.
+ * The top of the page: the organisers' trailer across the full width, with
+ * the event and the two actions in a band beneath it.
  *
- * The headline used to be printed over a photograph behind a dark gradient.
- * A split says the same thing without dimming the only real photograph of the
- * venue we have, and it keeps the date, the place and the ticket button above
- * the fold on a phone, where the text column comes first.
+ * Nothing is printed over the video. The reel carries its own titles, and a
+ * second set of type on top of them would be two headlines saying the same
+ * thing — the same reason the key artwork is never overprinted either.
  */
 function PhotographSlide({
   eventDate,
@@ -777,42 +776,36 @@ function PhotographSlide({
 }) {
   return (
     <div className="bg-teal">
-      <div className="shell">
-        <div className="grid items-center gap-10 py-14 sm:py-16 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:py-24">
+      <HeroVideo
+        src="/media/afro-beach-mtl-africa.mp4"
+        poster="/media/afro-beach-mtl-africa-poster.webp"
+        label="Watch the Afro Beach MTL Africa trailer"
+      />
+
+      <div className="shell py-8 lg:py-10">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-petrol">
               {eventDate} &middot; {venueCity}, {venueCountry}
             </p>
-            <h1 className="display mt-6 max-w-[13ch] text-[2.75rem] text-petrol sm:text-[3.5rem] lg:text-[5rem] min-[1440px]:text-[5.75rem]">
-              From Montreal
-              <br />
-              to the
-              <br />
-              Motherland.
+            <h1 className="display mt-3 text-[2rem] text-petrol sm:text-[2.75rem] lg:text-[3.25rem]">
+              From Montreal to the Motherland.
             </h1>
-            <div className="rule-accent mt-8" />
-            <p className="mt-7 max-w-[34ch] text-base leading-relaxed text-petrol sm:text-lg">
+            <p className="mt-3 max-w-[48ch] text-base leading-relaxed text-petrol">
               An international beach experience at {venueName}.
             </p>
-            {/* Full width on a phone: two content-sized buttons stacked read as
-                a mistake rather than a pair. */}
-            <div className="mt-9 flex max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row">
-              <TicketsButton className="btn btn-primary w-full px-8 sm:w-auto">
-                Get your tickets
-              </TicketsButton>
-              <ReserveButton className="btn btn-quiet w-full px-8 sm:w-auto">
-                Reserve a booth
-              </ReserveButton>
-            </div>
           </div>
 
-          {/* The organisers' own trailer, shot upright for social, so the
-              frame is upright too rather than cropping it to a letterbox. */}
-          <HeroVideo
-            src="/media/afro-beach-mtl-africa.mp4"
-            poster="/media/afro-beach-mtl-africa-poster.webp"
-            label="Watch the Afro Beach MTL Africa trailer"
-          />
+          {/* Full width on a phone: two content-sized buttons stacked read as
+              a mistake rather than a pair. */}
+          <div className="flex w-full max-w-sm shrink-0 flex-col gap-3 sm:max-w-none sm:flex-row lg:w-auto">
+            <TicketsButton className="btn btn-primary w-full px-8 sm:w-auto">
+              Get your tickets
+            </TicketsButton>
+            <ReserveButton className="btn btn-quiet w-full px-8 sm:w-auto">
+              Reserve a booth
+            </ReserveButton>
+          </div>
         </div>
       </div>
     </div>
