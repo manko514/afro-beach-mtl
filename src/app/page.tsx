@@ -13,6 +13,7 @@ import { Photo } from '@/components/media/Photo';
 import { HeroSlider } from '@/components/site/HeroSlider';
 import { SideBannerCards, SideBannerRail } from '@/components/site/SideBanner';
 import { HowToBuy } from '@/components/site/HowToBuy';
+import { HeroVideo } from '@/components/site/HeroVideo';
 import { SIDE_BANNER_ROTATION } from '@/lib/content/side-banners';
 import { Logo } from '@/components/site/Logo';
 import { Accordion } from '@/components/ui/Accordion';
@@ -59,14 +60,9 @@ export default async function HomePage() {
   const publishable = event.gallery.filter(
     (item) => item.asset.status === 'APPROVED' && item.asset.url,
   );
-  const heroPhoto =
-    event.heroAsset?.status === 'APPROVED' && event.heroAsset.url
-      ? event.heroAsset
-      : (publishable[0]?.asset ?? null);
-  // The venue section takes the next one along, so the hero's photograph is
-  // not repeated halfway down the page.
-  const venueLead =
-    publishable.find((item) => item.asset.key !== heroPhoto?.key) ?? publishable[0] ?? null;
+  // The hero is the trailer now, so the venue section simply takes the first
+  // photograph we are allowed to publish.
+  const venueLead = publishable[0] ?? null;
 
   // The promotions either side of the page, and the same ones as cards where
   // a rail will not fit.
@@ -89,7 +85,6 @@ export default async function HomePage() {
     ) : (
       <PhotographSlide
         key="venue-photograph"
-        asset={heroPhoto}
         eventDate={eventDate}
         venueName={event.venueName}
         venueCity={event.venueCity}
@@ -770,13 +765,11 @@ function ArtistLinks({
  * the fold on a phone, where the text column comes first.
  */
 function PhotographSlide({
-  asset,
   eventDate,
   venueName,
   venueCity,
   venueCountry,
 }: {
-  asset: PublicAsset | null;
   eventDate: string;
   venueName: string;
   venueCity: string;
@@ -813,17 +806,13 @@ function PhotographSlide({
             </div>
           </div>
 
-          {/* 4:3, which is close to the shape a venue photograph is taken in,
-              so the picture is trimmed rather than cropped. */}
-          <div className="relative aspect-[4/3] w-full overflow-hidden">
-            <Photo
-              asset={asset}
-              priority
-              sizes="(max-width: 1024px) 100vw, 640px"
-              fallbackKey="ALORA-HERO-01"
-              fallbackSpec="Hero photograph of Alora Beach Resort."
-            />
-          </div>
+          {/* The organisers' own trailer, shot upright for social, so the
+              frame is upright too rather than cropping it to a letterbox. */}
+          <HeroVideo
+            src="/media/afro-beach-mtl-africa.mp4"
+            poster="/media/afro-beach-mtl-africa-poster.webp"
+            label="Watch the Afro Beach MTL Africa trailer"
+          />
         </div>
       </div>
     </div>
