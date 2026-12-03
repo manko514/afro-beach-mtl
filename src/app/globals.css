@@ -46,6 +46,16 @@
   --color-charcoal: #1f1f1f;
   --color-platinum: #f2f2f0;
 
+  /* The hero's own three, from the Miami Spring Break direction. They are
+     used by the slider's furniture and nowhere else on the site: the ground
+     a flyer is shown on, the colour of its first button, and the accent that
+     goes with them. Sea teal is already --color-teal, the same value.
+     Keeping them to the hero is deliberate — the rest of the page stays
+     coastal, so the artwork is the only loud thing at the top. */
+  --color-navy: #182c40;
+  --color-peach: #ffd0a6;
+  --color-berry: #a83262;
+
   /* Rules and small caps labels. Petrol, so there is one accent, not two. */
   --color-accent: #103e40;
 
@@ -57,10 +67,6 @@
   --radius-button: 6px;
   --radius-card: 4px;
 
-  /* One height for the whole top of the page: the intro film, the headline
-     slide and the artwork slide all take it, so nothing below moves when one
-     hands over to the next. */
-  --hero-height: clamp(26rem, 72vh, 44rem);
 
   /* Mobile gutter. Widened per breakpoint in the base layer below. */
   --spacing-gutter: 1.25rem;
@@ -394,7 +400,24 @@
 }
 
 .abm-ripple {
-  animation: abm-drift 26s ease-in-out infinite alternate;
+  animation: abm-drift 22s ease-in-out infinite alternate;
+}
+
+/* The hairline under the hero, filling over one turn of the slideshow. It is
+   keyed in React on the slide and on whether the slideshow is running, so it
+   restarts from nothing with each slide rather than being reset by script on
+   a timer. */
+@keyframes abm-hero-progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.abm-hero-progress {
+  animation: abm-hero-progress 9s linear forwards;
 }
 
 .abm-ticker-track {
@@ -424,6 +447,7 @@
 @media (prefers-reduced-motion: reduce) {
   .abm-waves,
   .abm-ripple,
+  .abm-hero-progress,
   .abm-ticker-track {
     animation-name: none !important;
     transform: none !important;

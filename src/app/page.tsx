@@ -1,21 +1,18 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import {
-  getPublicEvent,
-  type PublicArtist,
-  type PublicAsset,
-} from '@/lib/content/public-event';
+import { getPublicEvent, type PublicArtist } from '@/lib/content/public-event';
 import { PurchaseProvider } from '@/components/checkout/PurchaseProvider';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { ReserveButton, TicketsButton, ViewPackageButton } from '@/components/site/Buttons';
 import { BrowsablePlan } from '@/components/site/BrowsablePlan';
 import { Photo } from '@/components/media/Photo';
-import { HeroSlider } from '@/components/site/HeroSlider';
+import { HeroCarousel, type HeroSlide } from '@/components/site/HeroCarousel';
 import { SideBannerCards, SideBannerRail } from '@/components/site/SideBanner';
 import { HowToBuy } from '@/components/site/HowToBuy';
 import { MusicToggle } from '@/components/site/MusicToggle';
 import { Destination } from '@/components/site/Destination';
 import { Arrow } from '@/components/site/Arrow';
+import { Ripples } from '@/components/site/Ripples';
 import {
   DEFAULT_THEME,
   PACKAGE_THEME,
@@ -65,11 +62,6 @@ export default async function HomePage() {
     })
     .replace(/\//g, '.');
 
-  // Key artwork speaks for itself; a venue photograph is a backdrop for our
-  // own words. The asset's category is what tells them apart.
-  const heroIsArtwork =
-    event.heroAsset?.status === 'APPROVED' && event.heroAsset.category !== 'VENUE';
-
   // The venue panel leads with a photograph that can actually be published.
   // While most of the venue photography is still owed, the one approved
   // image would otherwise sit in a 150px thumbnail with a placeholder
@@ -87,55 +79,38 @@ export default async function HomePage() {
   const publishable = event.gallery.filter(
     (item) => item.asset.status === 'APPROVED' && item.asset.url,
   );
-  const heroPhoto = publishable[0]?.asset ?? null;
-  // The venue section takes the next one along, so the hero's photograph is
-  // not repeated halfway down the page.
-  const venueLead =
-    publishable.find((item) => item.asset.key !== heroPhoto?.key) ?? publishable[0] ?? null;
+  // The hero is artwork now, not photography, so the venue panel is free to
+  // lead with the best photograph there is rather than the second best.
+  const venueLead = publishable[0] ?? null;
 
   // The promotions either side of the page, and the same ones as cards where
   // a rail will not fit.
   const leftBanners = event.sideBanners.filter((banner) => banner.slot === 'LEFT');
   const rightBanners = event.sideBanners.filter((banner) => banner.slot === 'RIGHT');
 
-  // The top of the page. The photograph (or its placeholder) is always the
-  // first slide unless the admin has chosen artwork as the hero asset, in
-  // which case that artwork is the page's own top and there is nothing to
-  // slide between.
-  const heroSlides = [
-    heroIsArtwork && event.heroAsset?.url ? (
-      <ArtworkSlide
-        key="hero-asset"
-        asset={event.heroAsset}
-        eventDate={eventDate}
-        venueName={event.venueName}
-        venueCity={event.venueCity}
-      />
-    ) : (
-      <PhotographSlide
-        key="venue-photograph"
-        asset={heroPhoto}
-        eventDate={eventDate}
-        venueName={event.venueName}
-        venueCity={event.venueCity}
-        venueCountry={event.venueCountry}
-      />
-    ),
-  ];
-  const heroLabels = [heroIsArtwork ? 'Official event artwork' : 'From Montreal to the Motherland'];
-
+  // The top of the page: every piece of official artwork the organisers have
+  // cleared, the key flyer first. Nothing of ours is drawn over it, and
+  // nothing is cropped — see HeroCarousel for why that matters on a flyer
+  // carrying a dial code.
+  const heroSlides: HeroSlide[] = [];
   if (event.keyArtwork?.url) {
-    heroSlides.push(
-      <ArtworkSlide
-        key="key-artwork"
-        asset={event.keyArtwork}
-        eventDate={eventDate}
-        venueName={event.venueName}
-        venueCity={event.venueCity}
-      />,
-    );
-    heroLabels.push('Official event artwork');
+    heroSlides.push({
+      key: event.keyArtwork.key,
+      url: event.keyArtwork.url,
+      alt: event.keyArtwork.altText ?? `${event.name}, official event artwork`,
+      label: 'Official event artwork',
+    });
   }
+  for (const banner of event.sideBanners) {
+    if (!banner.asset.url) continue;
+    heroSlides.push({
+      key: banner.asset.key,
+      url: banner.asset.url,
+      alt: banner.asset.altText ?? `${banner.name}, ${banner.role}`,
+      label: `${banner.name} — ${banner.role}`,
+    });
+  }
+
   // Event structured data. Offers are included only for packages the
   // organisers have approved — publishing a provisional price as a machine
   // readable offer is how a wrong figure ends up in a search result.
@@ -214,21 +189,32 @@ export default async function HomePage() {
           <main id="main">
             {/* ------------------------------------------------ hero */}
             {/*
-              Two kinds of slide, decided by what the asset is.
-
-              A photograph of the venue is a backdrop: the headline, the date and
-              the buttons are printed over it, with a gradient so the type stays
-              readable. Key artwork is not a backdrop — a flyer already carries its
-              own headline, date, venue and call to action, and printing ours on top
-              gives two competing sets of type saying the same thing. So artwork is
-              shown whole, at its own proportions, with nothing over it and the
-              buttons underneath.
-
-              When both exist the hero is a slider of the two. When only one does,
-              HeroSlider renders it on its own with no controls at all.
+              The organisers' artwork, edge to edge, directly under the
+              navigation — no split panel, no strip of white beneath it, and
+              nothing of ours printed across the middle of a flyer that
+              already carries its own headline, date and dial code.
             */}
             <section id="home">
-              <HeroSlider labels={heroLabels} slides={heroSlides} />
+              <HeroCarousel
+                slides={heroSlides}
+                eyebrow={`Montréal × ${event.venueCity}`}
+                title={
+                  <>
+                    <span className="sr-only">{event.name}. </span>Christmas on the coast.
+                  </>
+                }
+                meta={`${eventDate} · ${event.venueName}`}
+                actions={
+                  <>
+                    <TicketsButton className="btn abm-cta h-11 min-h-0 border-peach bg-peach px-5 text-xs text-navy hover:border-white hover:bg-white">
+                      Get tickets
+                    </TicketsButton>
+                    <ReserveButton className="btn h-11 min-h-0 border-white/70 bg-transparent px-5 text-xs text-white hover:border-white hover:bg-white hover:text-navy">
+                      Reserve VIP
+                    </ReserveButton>
+                  </>
+                }
+              />
             </section>
 
             {/* ------------------------------------------------ experience */}
@@ -694,18 +680,7 @@ export default async function HomePage() {
                       the corner they sit in and drifting at the same slow
                       pace. Behind the type, and out of the accessibility
                       tree. */}
-                  <svg
-                    aria-hidden
-                    viewBox="0 0 200 200"
-                    fill="none"
-                    stroke="currentColor"
-                    className="abm-ripple pointer-events-none absolute -bottom-32 -left-20 -z-10 h-[22rem] w-[22rem] text-seafoam/60"
-                  >
-                    <circle cx="100" cy="100" r="96" strokeWidth="1" />
-                    <circle cx="100" cy="100" r="78" strokeWidth="6" />
-                    <circle cx="100" cy="100" r="56" strokeWidth="1" />
-                    <circle cx="100" cy="100" r="26" strokeWidth="4" />
-                  </svg>
+                  <Ripples className="-bottom-32 -left-20 h-[22rem] w-[22rem] text-seafoam/60" />
 
                   <p className="text-[10px] font-semibold uppercase tracking-[0.22em]">
                     The festival guide
@@ -940,103 +915,4 @@ function ArtistLinks({
   );
 }
 
-/**
- * The hero the film hands over to: the event in words on sea teal, the venue
- * in a photograph beside it. It takes the same height as the film, so the
- * page does not move when one replaces the other.
- */
-function PhotographSlide({
-  asset,
-  eventDate,
-  venueName,
-  venueCity,
-  venueCountry,
-}: {
-  asset: PublicAsset | null;
-  eventDate: string;
-  venueName: string;
-  venueCity: string;
-  venueCountry: string;
-}) {
-  return (
-    <div className="flex items-center overflow-hidden bg-teal" style={{ height: 'var(--hero-height)' }}>
-      <div className="shell py-12">
-        <div className="grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-petrol">
-              {eventDate} &middot; {venueCity}, {venueCountry}
-            </p>
-            <h1 className="display mt-5 max-w-[13ch] text-[2.5rem] text-petrol sm:text-[3.25rem] lg:text-[4rem]">
-              From Montreal to the Motherland.
-            </h1>
-            <div className="rule-accent mt-7" />
-            <p className="mt-6 max-w-[34ch] text-base leading-relaxed text-petrol">
-              An international beach experience at {venueName}.
-            </p>
-            {/* Full width on a phone: two content-sized buttons stacked read
-                as a mistake rather than a pair. */}
-            <div className="mt-8 flex max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row">
-              <TicketsButton className="btn btn-primary w-full px-8 sm:w-auto">
-                Get your tickets
-              </TicketsButton>
-              <ReserveButton className="btn btn-quiet w-full px-8 sm:w-auto">
-                Reserve a booth
-              </ReserveButton>
-            </div>
-          </div>
 
-          <div className="relative hidden aspect-[4/3] w-full overflow-hidden lg:block">
-            <Photo
-              asset={asset}
-              sizes="(max-width: 1024px) 100vw, 560px"
-              fallbackKey="ALORA-HERO-01"
-              fallbackSpec="Hero photograph of Alora Beach Resort."
-            />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/**
- * The organisers' own artwork, in the same box as the headline slide.
- *
- * Both slides are exactly one hero tall and the full width of the column, so
- * the slider changes picture without the page moving. The artwork fills that
- * box: it is drawn 16:9 and the box is close to it, so what the crop takes is
- * a sliver of the sky and the sand rather than any of the wording.
- */
-function ArtworkSlide({
-  asset,
-  eventDate,
-  venueName,
-  venueCity,
-}: {
-  asset: PublicAsset;
-  eventDate: string;
-  venueName: string;
-  venueCity: string;
-}) {
-  return (
-    <div
-      className="flex w-full flex-col bg-canvas"
-      style={{ height: 'var(--hero-height)' }}
-    >
-      <div className="relative min-h-0 flex-1">
-        <Photo asset={asset} priority sizes="100vw" />
-      </div>
-      <div className="shell flex shrink-0 flex-col gap-3 py-4 sm:flex-row sm:items-center">
-        <ReserveButton className="btn btn-primary w-full px-7 sm:w-auto">
-          Reserve a VIP booth
-        </ReserveButton>
-        <TicketsButton className="btn btn-secondary w-full px-7 sm:w-auto">
-          Get tickets
-        </TicketsButton>
-        <p className="text-xs text-ink-muted sm:ml-auto">
-          {eventDate} &middot; {venueName}, {venueCity}
-        </p>
-      </div>
-    </div>
-  );
-}

@@ -3,6 +3,7 @@ import { FestivalTicker } from './FestivalTicker';
 import { MotionPanel } from './Motion';
 import { Parallax } from './Parallax';
 import { Arrow } from './Arrow';
+import { Ripples } from './Ripples';
 import type { PublicAsset } from '@/lib/content/public-event';
 
 /**
@@ -77,18 +78,7 @@ export function Destination({
               {/* Ripples, drawn as a record's grooves and an ocean's rings at
                   the same time. Behind everything, and out of the
                   accessibility tree: there is nothing here to read. */}
-              <svg
-                aria-hidden
-                viewBox="0 0 200 200"
-                fill="none"
-                stroke="currentColor"
-                className="abm-ripple pointer-events-none absolute -right-16 top-1/2 -z-10 h-[30rem] w-[30rem] -translate-y-1/2 text-seafoam/70"
-              >
-                <circle cx="100" cy="100" r="96" strokeWidth="1" />
-                <circle cx="100" cy="100" r="78" strokeWidth="10" />
-                <circle cx="100" cy="100" r="56" strokeWidth="1" />
-                <circle cx="100" cy="100" r="26" strokeWidth="6" />
-              </svg>
+              <Ripples className="-right-16 top-1/2 h-[30rem] w-[30rem] -translate-y-1/2 text-seafoam/70" />
 
               <p
                 data-reveal
