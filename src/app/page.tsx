@@ -88,28 +88,23 @@ export default async function HomePage() {
   const leftBanners = event.sideBanners.filter((banner) => banner.slot === 'LEFT');
   const rightBanners = event.sideBanners.filter((banner) => banner.slot === 'RIGHT');
 
-  // The top of the page: every piece of official artwork the organisers have
-  // cleared, the key flyer first. Nothing of ours is drawn over it, and
-  // nothing is cropped — see HeroCarousel for why that matters on a flyer
-  // carrying a dial code.
-  const heroSlides: HeroSlide[] = [];
-  if (event.keyArtwork?.url) {
-    heroSlides.push({
-      key: event.keyArtwork.key,
-      url: event.keyArtwork.url,
-      alt: event.keyArtwork.altText ?? `${event.name}, official event artwork`,
-      label: 'Official event artwork',
-    });
-  }
-  for (const banner of event.sideBanners) {
-    if (!banner.asset.url) continue;
-    heroSlides.push({
-      key: banner.asset.key,
-      url: banner.asset.url,
-      alt: banner.asset.altText ?? `${banner.name}, ${banner.role}`,
-      label: `${banner.name} — ${banner.role}`,
-    });
-  }
+  // The top of the page: the key flyer, and only the key flyer. The artist
+  // banners are drawn 667×2000, so contained in the hero's 16:9 stage they
+  // came out as a sliver of artwork in a field of navy — and on a wide
+  // screen the same banner then appeared in the hero and on the rail at
+  // once. They keep their rails and their cards further down. Nothing of
+  // ours is drawn over this one, and nothing is cropped — see HeroCarousel
+  // for why that matters on a flyer carrying a dial code.
+  const heroSlides: HeroSlide[] = event.keyArtwork?.url
+    ? [
+        {
+          key: event.keyArtwork.key,
+          url: event.keyArtwork.url,
+          alt: event.keyArtwork.altText ?? `${event.name}, official event artwork`,
+          label: 'Official event artwork',
+        },
+      ]
+    : [];
 
   // Event structured data. Offers are included only for packages the
   // organisers have approved — publishing a provisional price as a machine

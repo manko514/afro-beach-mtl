@@ -118,7 +118,9 @@ export function HeroCarousel({
     <div
       ref={stage}
       role="region"
-      aria-roledescription="carousel"
+      // One piece of artwork is not a carousel, and announcing it as one
+      // promises a screen-reader user controls that are not there.
+      aria-roledescription={many ? 'carousel' : undefined}
       aria-label="Afro Beach MTL Africa, official artwork"
       className="relative isolate w-full overflow-hidden bg-navy"
       onMouseEnter={() => setHeld(true)}
