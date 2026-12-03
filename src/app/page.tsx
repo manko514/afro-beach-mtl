@@ -52,6 +52,16 @@ export default async function HomePage() {
   const host = event.artists.find((artist) => artist.role === 'HOST');
   const djs = event.artists.filter((artist) => artist.role === 'DJ');
   const eventDate = formatDate(event.startsAt);
+  // 25.12.26, the way a poster writes it, from the same record as every
+  // other date on the page.
+  const shortDate = new Date(event.startsAt)
+    .toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: '2-digit',
+      timeZone: 'UTC',
+    })
+    .replace(/\//g, '.');
 
   // Key artwork speaks for itself; a venue photograph is a backdrop for our
   // own words. The asset's category is what tells them apart.
@@ -210,39 +220,143 @@ export default async function HomePage() {
             </section>
 
             {/* ------------------------------------------------ experience */}
-            <section id="experience" className="bg-canvas py-14 sm:py-20 lg:py-28">
-              <div className="shell">
-                <div className="grid gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
-                  <div>
-                    <p className="eyebrow">The experience</p>
-                    <h2 className="display mt-4 text-3xl sm:text-4xl">
-                      One day on the shore,
-                      <br />
-                      two cities deep.
+            {/* ------------------------------------------------ experience
+
+                A festival panel rather than an information section: teal
+                ground, petrol type, the headline set in the condensed face at
+                poster size with the last word skewed. The graphics — a vinyl
+                groove, a sound bar, a wave — sit at a tenth of full strength
+                behind everything and are hidden from assistive technology;
+                they are decoration and must never compete with the words.
+
+                All four texts are still generated from the event record, so
+                the booth count, the lineup and the venue cannot drift. */}
+            <section
+              id="experience"
+              className="relative isolate overflow-hidden bg-teal py-11 text-petrol sm:py-12"
+            >
+              <svg
+                aria-hidden
+                className="pointer-events-none absolute -right-24 -top-28 h-[28rem] w-[28rem] text-petrol opacity-[0.07]"
+                viewBox="0 0 200 200"
+                fill="none"
+                stroke="currentColor"
+              >
+                <circle cx="100" cy="100" r="96" strokeWidth="1" />
+                <circle cx="100" cy="100" r="74" strokeWidth="1" />
+                <circle cx="100" cy="100" r="52" strokeWidth="1" />
+                <circle cx="100" cy="100" r="30" strokeWidth="1" />
+                <circle cx="100" cy="100" r="8" strokeWidth="6" />
+              </svg>
+
+              <svg
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-16 w-full text-petrol opacity-[0.08]"
+                viewBox="0 0 1200 60"
+                preserveAspectRatio="none"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path d="M0 40 Q 75 10 150 40 T 300 40 T 450 40 T 600 40 T 750 40 T 900 40 T 1050 40 T 1200 40" />
+                <path d="M0 54 Q 75 24 150 54 T 300 54 T 450 54 T 600 54 T 750 54 T 900 54 T 1050 54 T 1200 54" />
+              </svg>
+
+              <div className="shell relative">
+                <div className="grid gap-10 lg:grid-cols-[33%_1fr_1fr_1fr] lg:gap-0">
+                  <div className="lg:pr-8" style={{ containerType: 'inline-size' }}>
+                    <p className="inline-block bg-petrol px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-teal">
+                      The experience
+                    </p>
+
+                    <h2
+                      className="mt-6 uppercase leading-[0.86] animate-[abm-rise_600ms_ease-out] motion-reduce:animate-none"
+                      style={{
+                        fontFamily: 'var(--font-condensed)',
+                        // Sized against its own column rather than the
+                        // window. The artist rails take a third of the
+                        // viewport above 1440px, so a viewport-based size
+                        // wraps the headline there and nowhere else. 22cqi
+                        // is the largest ratio at which the longest line
+                        // still sits on one line, and 13vw holds it back on a
+                        // phone, where that column is the whole screen.
+                        fontSize: 'clamp(2.25rem, min(22cqi, 13vw), 4.5rem)',
+                      }}
+                    >
+                      <span className="block">
+                        One day on
+                      </span>
+                      <span className="block">
+                        the shore,
+                      </span>
+                      <span className="block">
+                        two cities
+                      </span>
+                      <span className="mt-1 flex items-end gap-4">
+                        {/* Anton has no italic cut, so the slant is drawn
+                            rather than faked by the browser, which would
+                            smear the letterforms. */}
+                        <span
+                          className="inline-block"
+                          style={{ transform: 'skewX(-9deg)' }}
+                        >
+                          Deep.
+                        </span>
+                        <svg
+                          aria-hidden
+                          viewBox="0 0 40 24"
+                          className="mb-3 h-5 w-8 shrink-0 fill-petrol"
+                        >
+                          <path d="M22 0 L4 13 h12 L14 24 L36 10 H23z" />
+                        </svg>
+                      </span>
                     </h2>
-                    <div className="rule-accent mt-6" />
                   </div>
-                  <div className="grid gap-10 sm:grid-cols-3">
-                    {[
-                      {
-                        title: 'The music',
-                        body: `A live performance from ${headline?.name ?? 'our headline act'}, hosted by ${host?.name ?? 'our MC'}, with ${djs.length} DJs across the day.`,
-                      },
-                      {
-                        title: 'The hospitality',
-                        body: `Private booths with dedicated bottle service, seating for your whole party and VIP amenities — ${event.booths.length} booths in total.`,
-                      },
-                      {
-                        title: 'The setting',
-                        body: `${event.venueName} on ${event.venueAddress}. Christmas Day, from the water's edge.`,
-                      },
-                    ].map((item) => (
-                      <div key={item.title}>
-                        <h3 className="text-base font-semibold">{item.title}</h3>
-                        <p className="mt-3 text-sm leading-relaxed text-ink-muted">{item.body}</p>
-                      </div>
-                    ))}
-                  </div>
+
+                  {[
+                    {
+                      number: '01',
+                      title: 'The music',
+                      body: `A live performance from ${headline?.name ?? 'our headline act'}, hosted by ${host?.name ?? 'our MC'}, with ${djs.length} DJs across the day.`,
+                    },
+                    {
+                      number: '02',
+                      title: 'The hospitality',
+                      body: `Private booths with dedicated bottle service, seating for your whole party and VIP amenities — ${event.booths.length} booths in total.`,
+                    },
+                    {
+                      number: '03',
+                      title: 'The setting',
+                      body: `${event.venueName} on ${event.venueAddress}. Christmas Day, from the water's edge.`,
+                    },
+                  ].map((item) => (
+                    <div key={item.title} className="lg:border-l lg:border-petrol/20 lg:px-5 min-[1600px]:px-7">
+                      <p
+                        aria-hidden
+                        className="text-[3rem] leading-none text-petrol/15 sm:text-[3.25rem]"
+                        style={{ fontFamily: 'var(--font-condensed)' }}
+                      >
+                        {item.number}
+                      </p>
+                      <h3
+                        className="mt-2 text-[1.25rem] uppercase leading-tight sm:text-[1.375rem]"
+                        style={{ fontFamily: 'var(--font-condensed)' }}
+                      >
+                        {item.title}
+                      </h3>
+                      <span aria-hidden className="mt-3 block h-0.5 w-8 bg-petrol" />
+                      <p className="mt-2.5 text-[0.9375rem] leading-[1.45] text-petrol/85">
+                        {item.body}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-petrol/20 pt-4 text-[10px] font-semibold uppercase tracking-[0.22em]">
+                  <span>Montréal &times; Accra</span>
+                  <span>
+                    {shortDate} &mdash; {event.venueName.split(' ')[0]}
+                  </span>
                 </div>
               </div>
             </section>

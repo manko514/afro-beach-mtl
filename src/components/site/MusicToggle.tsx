@@ -62,7 +62,9 @@ export function MusicToggle({ src, title }: { src: string; title: string }) {
   }, []);
 
   return (
-    <div className="fixed bottom-4 left-4 z-30 print:hidden">
+    // Lifted clear of the phone's fixed ticket bar, which is about 76px tall
+    // and otherwise sits on top of this control.
+    <div className="fixed bottom-24 left-4 z-30 print:hidden sm:bottom-4">
             {/* Preloaded, so the first press starts the track rather than starting
           a download. It is 2.3MB at 128kbps — a quarter of the trailer that
           was taken out, and the cost of music that begins when asked. */}
