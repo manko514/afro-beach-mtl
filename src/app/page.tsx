@@ -206,10 +206,10 @@ export default async function HomePage() {
                 meta={`${eventDate} · ${event.venueName}`}
                 actions={
                   <>
-                    <TicketsButton className="btn abm-cta h-11 min-h-0 border-peach bg-peach px-5 text-xs text-navy hover:border-white hover:bg-white">
+                    <TicketsButton className="btn abm-cta h-11 min-h-0 border-peach bg-peach px-5 text-xs font-semibold text-navy hover:border-navy hover:bg-navy hover:text-white">
                       Get tickets
                     </TicketsButton>
-                    <ReserveButton className="btn h-11 min-h-0 border-white/70 bg-transparent px-5 text-xs text-white hover:border-white hover:bg-white hover:text-navy">
+                    <ReserveButton className="btn h-11 min-h-0 border-navy/35 bg-transparent px-5 text-xs font-semibold text-navy hover:border-navy hover:bg-navy hover:text-white">
                       Reserve VIP
                     </ReserveButton>
                   </>

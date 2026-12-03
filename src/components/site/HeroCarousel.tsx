@@ -186,8 +186,8 @@ export function HeroCarousel({
       </div>
 
       {/* ------------------------------------------------------ the strip */}
-      <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 pb-4 pt-3 sm:px-6 lg:px-8">
-        <Ripples className="-bottom-44 right-6 h-[18rem] w-[18rem] text-white/[0.06]" />
+      <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 bg-canvas px-4 pb-4 pt-3 sm:px-6 lg:px-8">
+        <Ripples className="-bottom-44 right-6 h-[18rem] w-[18rem] text-petrol/[0.07]" />
 
         <div
           // Keyed on the slide, so the words come up again each time the
@@ -195,11 +195,11 @@ export function HeroCarousel({
           key={index}
           className="min-w-0 animate-[abm-rise_700ms_ease-out] motion-reduce:animate-none"
         >
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-peach sm:text-[11px]">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-berry sm:text-[11px]">
             {eyebrow}
           </p>
-          <h1 className="display mt-1 text-lg text-white sm:text-xl lg:text-2xl">{title}</h1>
-          <p className="mt-0.5 text-xs text-white/85">{meta}</p>
+          <h1 className="display mt-1 text-lg text-navy sm:text-xl lg:text-2xl">{title}</h1>
+          <p className="mt-0.5 text-xs text-ink-muted">{meta}</p>
         </div>
 
         <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
@@ -209,7 +209,7 @@ export function HeroCarousel({
             <div className="flex shrink-0 flex-col items-end gap-1.5">
               <p
                 aria-live="polite"
-                className="text-[11px] font-semibold tabular-nums tracking-[0.18em] text-white/80"
+                className="text-[11px] font-semibold tabular-nums tracking-[0.18em] text-ink-muted"
               >
                 {String(index + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
                 <span className="sr-only">: {active.label}</span>
@@ -254,10 +254,10 @@ export function HeroCarousel({
             so it restarts with each artwork and empties the moment the
             slideshow is stopped — no timer of its own to keep in step. */}
         {many ? (
-          <div aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-white/15">
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-navy/15">
             <div
               key={`${baseId}-${index}-${running ? 'run' : 'hold'}`}
-              className={`h-full bg-peach ${running ? 'abm-hero-progress' : ''}`}
+              className={`h-full bg-navy ${running ? 'abm-hero-progress' : ''}`}
               style={running ? undefined : { width: '0%' }}
             />
           </div>
@@ -284,7 +284,7 @@ function Round({
       onClick={onClick}
       aria-label={label}
       aria-pressed={pressed}
-      className="flex h-9 w-9 items-center justify-center rounded-full border border-white/50 text-white transition-colors hover:border-white hover:bg-white hover:text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      className="flex h-9 w-9 items-center justify-center rounded-full border border-navy/40 text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
     >
       <svg viewBox="0 0 16 16" aria-hidden className="h-3.5 w-3.5" fill="currentColor">
         {children}
