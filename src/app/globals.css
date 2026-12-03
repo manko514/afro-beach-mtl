@@ -300,3 +300,132 @@
     padding-inline: var(--spacing-gutter);
   }
 }
+
+/* ------------------------------------------------------ destination motion
+
+   Every rule here that hides something is scoped to `.abm-motion`, and that
+   class is added by the inline script in Motion.tsx. No JavaScript, a script
+   that threw, a browser without IntersectionObserver, or a visitor who has
+   asked for reduced motion: in each case the class never arrives and the
+   panel renders in its finished state straight away. Nothing on this page is
+   ever waiting for a script before it can be read.
+
+   Only transform, opacity and clip-path are animated, so none of this causes
+   a layout or a reflow. */
+
+.abm-motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(15px);
+}
+
+.abm-motion.abm-in [data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 620ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 620ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  /* The staircase: each element names its own place in the sequence. */
+  transition-delay: calc(var(--abm-step, 0) * 85ms);
+}
+
+/* The date comes up from behind the edge of its own line rather than fading
+   in — the wrapper clips, the numerals move. */
+.abm-motion [data-reveal-mask] > span {
+  transform: translateY(108%);
+}
+
+.abm-motion.abm-in [data-reveal-mask] > span {
+  transform: none;
+  transition: transform 800ms cubic-bezier(0.16, 1, 0.3, 1) 120ms;
+}
+
+/* The photograph is wiped open from the left while it settles out of a very
+   slight enlargement. Two elements, because one cannot carry a clip and a
+   scale that run to different clocks. */
+.abm-motion [data-reveal-image] {
+  clip-path: inset(0 100% 0 0);
+}
+
+.abm-motion.abm-in [data-reveal-image] {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1100ms cubic-bezier(0.65, 0, 0.35, 1) 80ms;
+}
+
+.abm-motion [data-reveal-zoom] {
+  transform: scale(1.06);
+}
+
+.abm-motion.abm-in [data-reveal-zoom] {
+  transform: scale(1);
+  transition: transform 1200ms cubic-bezier(0.22, 0.61, 0.36, 1) 80ms;
+}
+
+@keyframes abm-wave {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes abm-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-16px);
+  }
+}
+
+@keyframes abm-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Four wave periods drawn twice over and shifted by exactly half the width,
+   so the loop closes on itself with no seam to see. */
+.abm-waves {
+  animation: abm-wave 11s linear infinite;
+}
+
+.abm-ripple {
+  animation: abm-drift 26s ease-in-out infinite alternate;
+}
+
+.abm-ticker-track {
+  animation: abm-marquee 26s linear infinite;
+}
+
+/* It stops under a resting pointer, for anything inside it that takes
+   keyboard focus, and for the button that stops it outright. */
+.abm-ticker:hover .abm-ticker-track,
+.abm-ticker:focus-within .abm-ticker-track,
+.abm-ticker[data-paused='true'] .abm-ticker-track {
+  animation-play-state: paused;
+}
+
+.abm-arrow {
+  transition: transform 200ms ease;
+}
+
+.abm-cta:hover .abm-arrow,
+.abm-cta:focus-visible .abm-arrow {
+  transform: translate(2px, -2px);
+}
+
+/* The blanket rule in the base layer clamps every duration to nothing, which
+   would leave a marquee frozen half a loop along. These are stopped by name
+   instead, which is the only way to end an animation outright. */
+@media (prefers-reduced-motion: reduce) {
+  .abm-waves,
+  .abm-ripple,
+  .abm-ticker-track {
+    animation-name: none !important;
+    transform: none !important;
+  }
+}

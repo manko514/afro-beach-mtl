@@ -14,6 +14,7 @@ import { HeroSlider } from '@/components/site/HeroSlider';
 import { SideBannerCards, SideBannerRail } from '@/components/site/SideBanner';
 import { HowToBuy } from '@/components/site/HowToBuy';
 import { MusicToggle } from '@/components/site/MusicToggle';
+import { Destination } from '@/components/site/Destination';
 import {
   DEFAULT_THEME,
   PACKAGE_THEME,
@@ -72,6 +73,16 @@ export default async function HomePage() {
   // While most of the venue photography is still owed, the one approved
   // image would otherwise sit in a 150px thumbnail with a placeholder
   // filling the half-page panel beside it, which is the wrong way round.
+  const eventYear = new Date(event.startsAt).getUTCFullYear();
+  // "1:00 PM", in the event's own timezone, or nothing at all if the venue
+  // has not named a time yet.
+  const doorsOpen = event.doorsOpenAt
+    ? new Date(event.doorsOpenAt).toLocaleTimeString('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZone: 'UTC',
+      })
+    : null;
   const publishable = event.gallery.filter(
     (item) => item.asset.status === 'APPROVED' && item.asset.url,
   );
@@ -551,89 +562,20 @@ export default async function HomePage() {
             </section>
 
             {/* ------------------------------------------------ venue */}
-            <section id="venue" className="bg-surface py-14 sm:py-20 lg:py-28">
-              <div className="shell">
-                {/* The photograph beside the details, aligned to the top so
-                    the picture keeps its own shape instead of being stretched
-                    to whatever height the table beside it happens to need.
-
-                    16:9 is close enough to the shape a venue photograph is
-                    taken in that almost nothing is cut, and the frame is never
-                    wider than the photograph's own pixels — a small file is
-                    shown smaller rather than soft. */}
-                <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
-                  <div
-                    className="relative aspect-[16/9] w-full"
-                    style={
-                      venueLead?.asset.width
-                        ? { maxWidth: `${venueLead.asset.width}px` }
-                        : undefined
-                    }
-                  >
-                    <Photo
-                      asset={venueLead?.asset ?? null}
-                      sizes="(max-width: 1024px) 100vw, 560px"
-                      fallbackKey="ALORA-AERIAL-01"
-                      fallbackSpec="Aerial photograph of Alora Beach Resort."
-                    />
-                  </div>
-
-                  <div className="w-full max-w-xl">
-                    <p className="eyebrow">The destination</p>
-                    <h2 className="display mt-4 text-[2rem] sm:text-[3rem] lg:text-[3.5rem]">
-                      {event.venueName}, {event.venueCity}
-                    </h2>
-                    <div className="rule-accent mt-6" />
-
-                    <dl className="mt-8 border-t border-line text-sm">
-                      <Row label="Address" value={`${event.venueAddress}, ${event.venueCity}, ${event.venueCountry}`} />
-                      <Row label="Date" value={eventDate} />
-                      {event.doorsOpenAt ? (
-                        <Row
-                          label="Doors"
-                          value={new Date(event.doorsOpenAt).toLocaleTimeString('en-GB', {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                            timeZone: 'UTC',
-                          })}
-                        />
-                      ) : null}
-                      <Row label="Admission" value={`${event.minimumAge}+ with photographic identification`} />
-                    </dl>
-
-                    <p className="mt-8 max-w-prose text-sm leading-relaxed text-ink-muted">
-                      An international gathering of music, culture and nightlife on the shores of{' '}
-                      {event.venueCity}. Directions, parking and transport are published here once the venue
-                      confirms them.
-                    </p>
-
-                    <div className="mt-8 flex flex-wrap gap-3">
-                      {event.venueMapUrl ? (
-                        <a
-                          className="btn btn-secondary"
-                          href={event.venueMapUrl}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                        >
-                          Open in Google Maps
-                        </a>
-                      ) : null}
-                      {event.venueWebsite ? (
-                        <a
-                          className="btn btn-quiet"
-                          href={event.venueWebsite}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                        >
-                          Visit the resort
-                        </a>
-                      ) : null}
-                    </div>
-
-                  </div>
-                </div>
-              </div>
-            </section>
+            <Destination
+              venueName={event.venueName}
+              venueAddress={event.venueAddress}
+              venueCity={event.venueCity}
+              venueCountry={event.venueCountry}
+              venueMapUrl={event.venueMapUrl}
+              venueWebsite={event.venueWebsite}
+              doorsOpen={doorsOpen}
+              minimumAge={event.minimumAge}
+              shortDate={shortDate}
+              longDate={eventDate}
+              year={eventYear}
+              photo={venueLead?.asset ?? null}
+            />
 
             {/* ------------------------------------------------ tickets */}
             <section id="tickets" className="bg-aqua py-14 sm:py-20 lg:py-28">
@@ -892,14 +834,6 @@ export default async function HomePage() {
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex justify-between gap-6 border-b border-line py-3">
-      <dt className="text-ink-muted">{label}</dt>
-      <dd className="text-right font-medium">{value}</dd>
-    </div>
-  );
-}
 
 function ArtistCard({ artist }: { artist: PublicArtist }) {
   return (
