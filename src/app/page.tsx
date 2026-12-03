@@ -15,6 +15,7 @@ import { SideBannerCards, SideBannerRail } from '@/components/site/SideBanner';
 import { HowToBuy } from '@/components/site/HowToBuy';
 import { MusicToggle } from '@/components/site/MusicToggle';
 import { Destination } from '@/components/site/Destination';
+import { Arrow } from '@/components/site/Arrow';
 import {
   DEFAULT_THEME,
   PACKAGE_THEME,
@@ -677,23 +678,81 @@ export default async function HomePage() {
             </section>
 
             {/* ------------------------------------------------ faq */}
-            <section id="faq" className="bg-canvas py-14 sm:py-20 lg:py-28">
-              <div className="shell grid gap-12 lg:grid-cols-[1fr_1.8fr] lg:gap-20">
-                <div>
-                  <p className="eyebrow">Questions</p>
-                  <h2 className="display mt-4 text-3xl sm:text-4xl">Frequently asked</h2>
-                  <div className="rule-accent mt-6" />
-                  <p className="mt-6 text-sm leading-relaxed text-ink-muted">
-                    Anything else, write to{' '}
-                    <a className="underline underline-offset-4" href={`mailto:${event.supportEmail}`}>
-                      {event.supportEmail}
-                    </a>
-                    .
+            {/* -------------------------------------------------- good to know
+
+                The festival guide beside the questions. The panel is as tall
+                as its own content and no taller — it sits at the top of the
+                row rather than stretching to the length of the list, which
+                is what turned an information section into a banner. */}
+            <section id="faq" className="bg-canvas py-6 sm:py-9 lg:py-11">
+              <div className="shell grid items-start gap-6 lg:grid-cols-[31%_1fr] lg:gap-8">
+                <div
+                  className="relative isolate overflow-hidden bg-teal px-6 py-7 text-petrol"
+                  style={{ containerType: 'inline-size' }}
+                >
+                  {/* The same grooves as the Destination panel, cropped by
+                      the corner they sit in and drifting at the same slow
+                      pace. Behind the type, and out of the accessibility
+                      tree. */}
+                  <svg
+                    aria-hidden
+                    viewBox="0 0 200 200"
+                    fill="none"
+                    stroke="currentColor"
+                    className="abm-ripple pointer-events-none absolute -bottom-32 -left-20 -z-10 h-[22rem] w-[22rem] text-seafoam/60"
+                  >
+                    <circle cx="100" cy="100" r="96" strokeWidth="1" />
+                    <circle cx="100" cy="100" r="78" strokeWidth="6" />
+                    <circle cx="100" cy="100" r="56" strokeWidth="1" />
+                    <circle cx="100" cy="100" r="26" strokeWidth="4" />
+                  </svg>
+
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.22em]">
+                    The festival guide
+                  </p>
+
+                  <h2
+                    className="display mt-3 uppercase leading-[0.88]"
+                    style={{
+                      fontFamily: 'var(--font-condensed)',
+                      fontWeight: 400,
+                      letterSpacing: '-0.01em',
+                      // Against the panel rather than the window, as
+                      // elsewhere: the artist rails take a third of the
+                      // screen above 1440px. The viewport term holds it to
+                      // the brief's 36–40px on a phone.
+                      fontSize: 'clamp(2.25rem, min(24cqi, 10vw), 3.25rem)',
+                    }}
+                  >
+                    <span className="block">Good to</span>
+                    {/* Anton has no italic cut, so the slant is drawn rather
+                        than faked by the browser, which would smear it. */}
+                    <span className="block" style={{ transform: 'skewX(-8deg)' }}>
+                      Know.
+                    </span>
+                  </h2>
+
+                  <p className="mt-4 max-w-[28ch] text-sm leading-relaxed">
+                    Everything you need to know before you hit the beach.
+                  </p>
+
+                  <a
+                    className="btn btn-primary abm-cta mt-5 min-h-0 h-10 px-4 text-xs"
+                    href={`mailto:${event.supportEmail}`}
+                  >
+                    Contact our team
+                    <Arrow className="h-3 w-3" />
+                  </a>
+
+                  <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.22em]">
+                    Montréal &times; {event.venueCity}
                   </p>
                 </div>
+
                 <Accordion items={event.faqs} />
               </div>
             </section>
+
             {/* ------------------------------------------------ partners */}
             {event.sponsors.some((sponsor) => sponsor.logo?.url) ? (
               <section aria-labelledby="partners" className="bg-surface py-14 sm:py-16">

@@ -2,6 +2,7 @@ import { Photo } from '@/components/media/Photo';
 import { FestivalTicker } from './FestivalTicker';
 import { MotionPanel } from './Motion';
 import { Parallax } from './Parallax';
+import { Arrow } from './Arrow';
 import type { PublicAsset } from '@/lib/content/public-event';
 
 /**
@@ -265,11 +266,3 @@ export function Destination({
   );
 }
 
-/** The diagonal mark on both calls to action. It leans out on hover. */
-function Arrow() {
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden className="abm-arrow h-3.5 w-3.5" fill="none">
-      <path d="M4 12 12 4M6 4h6v6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" />
-    </svg>
-  );
-}
