@@ -1,18 +1,17 @@
-import { Photo } from '@/components/media/Photo';
 import { FestivalTicker } from './FestivalTicker';
 import { MotionPanel } from './Motion';
-import { Parallax } from './Parallax';
 import { Arrow } from './Arrow';
 import { Ripples } from './Ripples';
-import type { PublicAsset } from '@/lib/content/public-event';
 
 /**
- * The Destination panel: one composition, four bands.
+ * The Destination panel: one composition, three bands.
  *
- * A petrol strip, the date beside the venue, the photograph, and the running
- * band of words. It is built as a single bordered panel rather than four
- * stacked sections so the edges line up and the whole thing reads as one
- * piece of print.
+ * A petrol strip, the date beside the venue, and the running band of words.
+ * It is built as a single bordered panel rather than three stacked sections
+ * so the edges line up and the whole thing reads as one piece of print.
+ *
+ * There is no photograph here. The organisers asked for the panel to carry
+ * the words alone.
  *
  * Everything here comes from the event record — the venue, its address, the
  * doors, the minimum age, the map link and the resort's own site. Nothing is
@@ -38,7 +37,6 @@ export function Destination({
   shortDate,
   longDate,
   year,
-  photo,
 }: {
   venueName: string;
   venueAddress: string;
@@ -54,7 +52,6 @@ export function Destination({
   /** 25 December 2026, for anyone the numerals do not serve. */
   longDate: string;
   year: number;
-  photo: PublicAsset | null;
 }) {
   return (
     <section id="venue" className="bg-canvas py-14 sm:py-20 lg:py-24">
@@ -226,27 +223,6 @@ export function Destination({
                 ) : null}
               </div>
             </div>
-          </div>
-
-          {/* ----------------------------------------------- photograph */}
-          {/* The frame holds its shape before the image arrives, so nothing
-              below it moves as the page loads, and it is wiped open from the
-              left rather than faded. The inner frame is bled outwards so the
-              parallax never drags an edge into view. */}
-          <div
-            data-reveal-image
-            className="relative aspect-[21/9] w-full overflow-hidden border-t border-petrol"
-          >
-            <Parallax className="absolute inset-[-3%]">
-              <div data-reveal-zoom className="absolute inset-0">
-                <Photo
-                  asset={photo}
-                  sizes="(max-width: 1024px) 100vw, 1280px"
-                  fallbackKey="ALORA-AERIAL-01"
-                  fallbackSpec="Aerial photograph of Alora Beach Resort."
-                />
-              </div>
-            </Parallax>
           </div>
 
           <FestivalTicker words={TICKER_WORDS} />

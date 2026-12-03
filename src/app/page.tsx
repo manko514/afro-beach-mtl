@@ -76,13 +76,6 @@ export default async function HomePage() {
         timeZone: 'UTC',
       })
     : null;
-  const publishable = event.gallery.filter(
-    (item) => item.asset.status === 'APPROVED' && item.asset.url,
-  );
-  // The hero is artwork now, not photography, so the venue panel is free to
-  // lead with the best photograph there is rather than the second best.
-  const venueLead = publishable[0] ?? null;
-
   // The promotions either side of the page, and the same ones as cards where
   // a rail will not fit.
   const leftBanners = event.sideBanners.filter((banner) => banner.slot === 'LEFT');
@@ -556,7 +549,6 @@ export default async function HomePage() {
               shortDate={shortDate}
               longDate={eventDate}
               year={eventYear}
-              photo={venueLead?.asset ?? null}
             />
 
             {/* ------------------------------------------------ tickets */}
