@@ -32,6 +32,8 @@ export type SideBannerConfig = {
   /** Lower comes first within a slot. */
   priority: number;
   destination: SideBannerDestination;
+  /** Organiser-approved replacement bundled with the release. */
+  artwork?: { url: string; width: number; height: number; altText: string };
 };
 
 /**
@@ -51,9 +53,16 @@ export const SIDE_BANNER_ROTATION: Record<SideBannerSlot, number | null> = {
 export const SIDE_BANNERS: SideBannerConfig[] = [
   {
     assetKey: 'ARTIST-BANNER-KWEKU-SMOKE-01',
+    // Supplied by the organiser for publication on 2026-12-04.
+    artwork: {
+      url: '/media/kweku-smoke-banner-2026-12-04.png',
+      width: 724,
+      height: 2172,
+      altText: 'Afro Beach MTL Africa presents Kweku Smoke, headliner performing live, with ticket information and Steelbull Entertainment.',
+    },
     name: 'Kweku Smoke',
     role: 'Headliner, performing live',
-    slot: 'LEFT',
+    slot: 'RIGHT',
     priority: 0,
     destination: 'TICKETS',
   },
@@ -61,7 +70,7 @@ export const SIDE_BANNERS: SideBannerConfig[] = [
     assetKey: 'ARTIST-BANNER-DJ-DIMPLE-NIPPLE-01',
     name: 'DJ Dimple Nipple',
     role: 'International guest DJ',
-    slot: 'RIGHT',
+    slot: 'LEFT',
     priority: 0,
     destination: 'TICKETS',
   },

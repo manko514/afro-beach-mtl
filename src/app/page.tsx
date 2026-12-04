@@ -78,26 +78,34 @@ export default async function HomePage() {
     : null;
   // The promotions either side of the page, and the same ones as cards where
   // a rail will not fit.
-  const leftBanners = event.sideBanners.filter((banner) => banner.slot === 'LEFT');
   const rightBanners = event.sideBanners.filter((banner) => banner.slot === 'RIGHT');
+  // Temporarily mirror the right-hand promotion on the left as requested.
+  const leftBanners = rightBanners;
 
-  // The top of the page: the key flyer, and only the key flyer. The artist
-  // banners are drawn 667×2000, so contained in the hero's 16:9 stage they
-  // came out as a sliver of artwork in a field of navy — and on a wide
-  // screen the same banner then appeared in the hero and on the rail at
-  // once. They keep their rails and their cards further down. Nothing of
-  // ours is drawn over this one, and nothing is cropped — see HeroCarousel
-  // for why that matters on a flyer carrying a dial code.
-  const heroSlides: HeroSlide[] = event.keyArtwork?.url
-    ? [
-        {
+  // Event posters stay whole so the lineup and ticket details remain readable.
+  // Artist banners keep their side rails and cards further down the page.
+  const heroSlides: HeroSlide[] = [
+    {
+      key: 'countdown-20-days-2026-12-04',
+      url: '/media/countdown-20-days-2026-12-04.png',
+      alt: 'Afro Beach MTL Africa: 20 days to go. 25 December 2026 at Alora Beach, Accra, Ghana. Dial *714*11*90# or visit afrobeachgh.com for tickets.',
+      label: '20 days to go',
+    },
+    {
+      key: 'festival-poster-2026-12-04',
+      url: '/media/festival-poster-2026-12-04.png',
+      alt: 'Afro Beach MTL Africa festival, Friday 25 December 2026 at Alora Beach, Accra, Ghana. Headliner Kweku Smoke, official host Ogee The MC, with live DJ sets and entertainment. Dial *714*11*90# to purchase tickets.',
+      label: 'Festival lineup and tickets',
+    },
+    ...(event.keyArtwork?.url
+      ? [{
           key: event.keyArtwork.key,
           url: event.keyArtwork.url,
           alt: event.keyArtwork.altText ?? `${event.name}, official event artwork`,
           label: 'Official event artwork',
-        },
-      ]
-    : [];
+        }]
+      : []),
+  ];
 
   // Event structured data. Offers are included only for packages the
   // organisers have approved — publishing a provisional price as a machine
@@ -256,7 +264,7 @@ export default async function HomePage() {
                     </p>
 
                     <h2
-                      className="mt-6 uppercase leading-[0.86] animate-[abm-rise_600ms_ease-out] motion-reduce:animate-none"
+                      className="mt-6 uppercase leading-[0.86] text-white animate-[abm-rise_600ms_ease-out] motion-reduce:animate-none"
                       style={{
                         fontFamily: 'var(--font-condensed)',
                         // Sized against its own column rather than the
@@ -291,7 +299,7 @@ export default async function HomePage() {
                         <svg
                           aria-hidden
                           viewBox="0 0 40 24"
-                          className="mb-3 h-5 w-8 shrink-0 fill-petrol"
+                          className="mb-3 h-5 w-8 shrink-0 fill-white"
                         >
                           <path d="M22 0 L4 13 h12 L14 24 L36 10 H23z" />
                         </svg>
@@ -325,12 +333,12 @@ export default async function HomePage() {
                         {item.number}
                       </p>
                       <h3
-                        className="mt-2 text-[1.25rem] uppercase leading-tight sm:text-[1.375rem]"
+                        className="mt-2 text-[1.25rem] uppercase leading-tight text-white sm:text-[1.375rem]"
                         style={{ fontFamily: 'var(--font-condensed)' }}
                       >
                         {item.title}
                       </h3>
-                      <span aria-hidden className="mt-3 block h-0.5 w-8 bg-petrol" />
+                      <span aria-hidden className="mt-3 block h-0.5 w-8 bg-white" />
                       <p className="mt-2.5 text-[0.9375rem] leading-[1.45] text-petrol/85">
                         {item.body}
                       </p>
@@ -507,8 +515,13 @@ export default async function HomePage() {
 
                 {headline ? (
                   <div className="mt-14 grid gap-8 border border-line bg-canvas p-6 sm:p-8 lg:grid-cols-[22rem_1fr] lg:gap-14">
-                    <div className="relative aspect-[4/5] w-full overflow-hidden">
-                      <Photo asset={headline.photo} sizes="(max-width: 1024px) 100vw, 22rem" />
+                    <div
+                      className="relative aspect-[4/5] w-full overflow-hidden"
+                      style={headline.photo?.category === 'ARTIST_POSTER'
+                        ? { aspectRatio: `${headline.photo.width} / ${headline.photo.height}` }
+                        : undefined}
+                    >
+                      <Photo className={headline.photo?.category === 'ARTIST_POSTER' ? 'object-contain' : undefined} asset={headline.photo} sizes="(max-width: 1024px) 100vw, 22rem" />
                     </div>
                     <div className="flex flex-col justify-center">
                       <p className="eyebrow">{headline.roleLabel}</p>
@@ -859,8 +872,13 @@ export default async function HomePage() {
 function ArtistCard({ artist }: { artist: PublicArtist }) {
   return (
     <article className="border border-line bg-canvas">
-      <div className="relative aspect-[4/5] w-full overflow-hidden border-b border-line">
-        <Photo asset={artist.photo} sizes="(max-width: 640px) 100vw, 33vw" />
+      <div
+        className="relative aspect-[4/5] w-full overflow-hidden border-b border-line"
+        style={artist.photo?.category === 'ARTIST_POSTER'
+          ? { aspectRatio: `${artist.photo.width} / ${artist.photo.height}` }
+          : undefined}
+      >
+        <Photo className={artist.photo?.category === 'ARTIST_POSTER' ? 'object-contain' : undefined} asset={artist.photo} sizes="(max-width: 640px) 100vw, 33vw" />
       </div>
       <div className="p-5">
         <p className="eyebrow">{artist.roleLabel}</p>

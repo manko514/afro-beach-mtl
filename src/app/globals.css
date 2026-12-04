@@ -1,35 +1,25 @@
 @import 'tailwindcss';
 
-/*
-  Afro Beach MTL Africa — design tokens.
-
-  The palette is the organisers' coastal scheme, exactly: sea teal for the
-  air, petrol for authority, warm ivory for breathing room. Nothing is added
-  to it — no gradient, no glow, no metallic, no gold. Every colour on the site
-  resolves to one of these names, so the scheme is changed here and nowhere
-  else.
-
-  Names are roles rather than hues. `surface` is "the quieter background",
-  not "ivory"; a section asks for the role it means, which is why swapping the
-  whole palette is a change to this block alone.
-*/
+/* Afro Beach MTL Africa: the campaign artwork supplies the site palette.
+   Deep teal anchors the composition; cream is the reading surface,
+   turquoise marks actions, and pink provides a restrained festival accent. */
 
 @theme {
   /* Backgrounds, lightest first. */
-  --color-canvas: #ffffff;
-  --color-surface: #f7f6f2;
-  --color-aqua: #ddf5f1;
-  --color-teal: #a8e6df;
-  --color-seafoam: #76c9bf;
+  --color-canvas: #fff4dc;
+  --color-surface: #f4ead5;
+  --color-aqua: #d9f1e8;
+  --color-teal: #21c5c4;
+  --color-seafoam: #65d5c9;
 
   /* The dark end: petrol, never black, for any surface a visitor reads on. */
-  --color-petrol: #103e40;
-  --color-petrol-hover: #092c2e;
+  --color-petrol: #003f49;
+  --color-petrol-hover: #002e36;
 
   /* Type and lines. */
-  --color-ink: #111111;
-  --color-ink-muted: #667573;
-  --color-line: #d8e2df;
+  --color-ink: #063d45;
+  --color-ink-muted: #526c6b;
+  --color-line: #d1ddce;
 
   /* The three VIP collections. Each has a ground and an ink of its own, and
      they are used nowhere else on the site — the packages are the one place
@@ -40,24 +30,19 @@
   --color-champagne: #d8c6a3;
 
   --color-dusk-pink: #ebd3d8;
-  --color-berry: #5c2135;
+  --color-pink: #f34e91;
   --color-sunset: #f2c78c;
   --color-cognac: #492b1d;
   --color-charcoal: #1f1f1f;
   --color-platinum: #f2f2f0;
 
-  /* The hero's own three, from the Miami Spring Break direction. They are
-     used by the slider's furniture and nowhere else on the site: the ground
-     a flyer is shown on, the colour of its first button, and the accent that
-     goes with them. Sea teal is already --color-teal, the same value.
-     Keeping them to the hero is deliberate — the rest of the page stays
-     coastal, so the artwork is the only loud thing at the top. */
-  --color-navy: #182c40;
-  --color-peach: #ffd0a6;
+  /* Hero controls share the campaign teal and turquoise. */
+  --color-navy: #003f49;
+  --color-peach: #21c5c4;
   --color-berry: #a83262;
 
-  /* Rules and small caps labels. Petrol, so there is one accent, not two. */
-  --color-accent: #103e40;
+  /* The deeper pink keeps small accent details readable on cream. */
+  --color-accent: #a83262;
 
   --font-sans: var(--font-inter), 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-display: var(--font-manrope), var(--font-inter), 'Helvetica Neue', Helvetica, Arial,
@@ -431,4 +416,81 @@
     animation-name: none !important;
     transform: none !important;
   }
+}
+
+/* Shared teal at the artwork joins keeps independent flyers in one frame.
+   The fade is confined to the outer edge; it never intercepts controls. */
+.abm-artwork-stage {
+  background:
+    radial-gradient(ellipse at 95% 65%, #f34e9133, transparent 55%),
+    var(--color-petrol);
+}
+
+@media (min-width: 1440px) {
+  .abm-artwork-stage::after,
+  .abm-banner-rail::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .abm-artwork-stage::after {
+    background: linear-gradient(to right,
+      var(--color-petrol), transparent 12px,
+      transparent calc(100% - 12px), var(--color-petrol));
+  }
+
+  .abm-banner-rail[data-side='left']::after {
+    background: linear-gradient(to left, var(--color-petrol), transparent 12px);
+  }
+
+  .abm-banner-rail[data-side='right']::after {
+    background: linear-gradient(to right, var(--color-petrol), transparent 12px);
+  }
+}
+
+.abm-hero-strip {
+  background: var(--color-petrol);
+  color: var(--color-canvas);
+}
+
+.abm-hero-strip h1,
+.abm-hero-strip [aria-live],
+.abm-hero-strip button {
+  color: var(--color-canvas);
+}
+
+.abm-hero-strip .abm-hero-eyebrow {
+  color: var(--color-teal);
+}
+
+.abm-hero-strip .abm-hero-meta {
+  color: #fff4dccc;
+}
+
+.abm-hero-strip button {
+  border-color: #fff4dc66;
+}
+
+.abm-hero-strip button:hover {
+  background: var(--color-canvas);
+  border-color: var(--color-canvas);
+  color: var(--color-petrol);
+}
+
+.abm-hero-strip .abm-cta {
+  background: var(--color-teal);
+  border-color: var(--color-teal);
+  color: var(--color-petrol);
+}
+
+.abm-hero-strip .abm-cta:hover {
+  background: var(--color-canvas);
+  border-color: var(--color-canvas);
+}
+
+.abm-hero-strip :focus-visible {
+  outline-color: var(--color-teal);
 }

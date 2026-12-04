@@ -155,7 +155,7 @@ export function HeroCarousel({
       {/* The stage. 16:9 because that is the shape the key artwork is drawn
           in, so it fills this exactly and the page never moves between
           slides of different proportions. */}
-      <div className="relative aspect-[16/9] w-full">
+      <div className="abm-artwork-stage relative aspect-[16/9] w-full">
         {/* Behind the slides, so they show only in the navy either side of a
             portrait announcement and never cross the artwork itself. */}
         <Ripples className="-left-24 bottom-0 h-[26rem] w-[26rem] text-white/[0.07]" />
@@ -188,7 +188,7 @@ export function HeroCarousel({
       </div>
 
       {/* ------------------------------------------------------ the strip */}
-      <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 bg-canvas px-4 pb-4 pt-3 sm:px-6 lg:px-8">
+      <div className="abm-hero-strip relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 bg-canvas px-4 pb-4 pt-3 sm:px-6 lg:px-8">
         <Ripples className="-bottom-44 right-6 h-[18rem] w-[18rem] text-petrol/[0.07]" />
 
         <div
@@ -197,11 +197,11 @@ export function HeroCarousel({
           key={index}
           className="min-w-0 animate-[abm-rise_700ms_ease-out] motion-reduce:animate-none"
         >
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-berry sm:text-[11px]">
+          <p className="abm-hero-eyebrow text-[10px] font-semibold uppercase tracking-[0.22em] text-berry sm:text-[11px]">
             {eyebrow}
           </p>
           <h1 className="display mt-1 text-lg text-navy sm:text-xl lg:text-2xl">{title}</h1>
-          <p className="mt-0.5 text-xs text-ink-muted">{meta}</p>
+          <p className="abm-hero-meta mt-0.5 text-xs text-ink-muted">{meta}</p>
         </div>
 
         <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
@@ -256,10 +256,10 @@ export function HeroCarousel({
             so it restarts with each artwork and empties the moment the
             slideshow is stopped — no timer of its own to keep in step. */}
         {many ? (
-          <div aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-navy/15">
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-teal/20">
             <div
               key={`${baseId}-${index}-${running ? 'run' : 'hold'}`}
-              className={`h-full bg-navy ${running ? 'abm-hero-progress' : ''}`}
+              className={`h-full bg-teal ${running ? 'abm-hero-progress' : ''}`}
               style={running ? undefined : { width: '0%' }}
             />
           </div>

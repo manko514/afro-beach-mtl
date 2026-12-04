@@ -1,3 +1,4 @@
+import { ARTIST_POSTERS } from './artist-posters';
 import { cache } from 'react';
 import {
   SIDE_BANNERS,
@@ -480,7 +481,7 @@ export const getPublicEvent = cache(async (): Promise<PublicEvent | null> => {
             role: banner.role,
             slot: banner.slot,
             destination: banner.destination,
-            asset,
+            asset: banner.artwork ? { ...asset, ...banner.artwork, focalX: 50, focalY: 50 } : asset,
           },
         ];
       }),
@@ -511,7 +512,7 @@ export const getPublicEvent = cache(async (): Promise<PublicEvent | null> => {
       instagram: artist.instagram,
       spotify: artist.spotify,
       website: artist.website,
-      photo: toAsset(artist.photo),
+      photo: ARTIST_POSTERS[artist.name] ?? toAsset(artist.photo),
     })),
     booths,
     zones: event.zones.map((zone) => ({

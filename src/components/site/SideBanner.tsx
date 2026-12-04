@@ -130,6 +130,7 @@ export function SideBannerRail({
   return (
     <aside
       ref={ref}
+      data-side={side}
       aria-label={`${side === 'left' ? 'Left' : 'Right'} artist promotion`}
       // Full height of the viewport, flush to the browser's edge, square: the
       // rail is part of one composition with the page between the two, not an
@@ -140,7 +141,7 @@ export function SideBannerRail({
       // Sticky rather than fixed, so it travels with the content and stops of
       // its own accord where the content row ends: the footer sits outside
       // that row, and nothing follows a visitor into it.
-      className="sticky top-0 hidden h-[100dvh] shrink-0 self-start overflow-hidden bg-petrol min-[1440px]:block"
+      className="abm-banner-rail sticky top-0 hidden h-[100dvh] shrink-0 self-start overflow-hidden bg-petrol min-[1440px]:block"
       // The artwork is drawn 1:3 and the rail is now as tall as the window, so
       // the width that crops nothing is exactly a third of that height. Taking
       // it from the height rather than fixing it per breakpoint means a 1920
