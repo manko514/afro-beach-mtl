@@ -66,7 +66,7 @@ export function SiteHeader({ logo }: { logo: PublicAsset | null }) {
           element wins and pins the bar to a fixed inset while the rest of
           the page keeps --spacing-gutter, which grows to 4rem at 1280px.
           That put the logo 32px left of every section below it. */}
-      <div className="shell flex h-20 items-center justify-between gap-3 lg:h-24 lg:gap-4">
+      <div className="@container shell flex h-20 items-center justify-between gap-3 lg:h-24 lg:gap-4">
         <a
           href="#home"
           className="shrink-0 py-2"
@@ -79,19 +79,26 @@ export function SiteHeader({ logo }: { logo: PublicAsset | null }) {
           <Logo asset={logo} reversed size="large" />
         </a>
 
+        {/* The nav sizes off this row, not the viewport. Above 1440px the
+            page grows two artwork rails and the centre column is pinned to
+            56rem, which leaves the bar ~750px — but where that squeeze
+            starts depends on window HEIGHT too (the rail is
+            min(100dvh/3, (100vw-56rem)/2)), so no width breakpoint
+            describes it. A container query asks the only question that
+            matters: is there room on this row? */}
         <nav
           aria-label="Main"
-          className="hidden rounded-[10px] border border-white/10 bg-petrol-hover/40 p-1.5 lg:block"
+          className="hidden rounded-[10px] border border-white/10 bg-petrol-hover/40 p-1.5 @min-[840px]:p-2 lg:block"
           style={{ fontFamily: 'var(--font-display)' }}
         >
-          <ul className="flex items-center gap-0.5">
+          <ul className="flex items-center gap-0.5 @min-[840px]:gap-1">
             {LINKS.map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
                   aria-current={active === link.href ? 'location' : undefined}
                   onClick={() => setActive(link.href)}
-                  className={`flex min-h-11 items-center gap-2 whitespace-nowrap rounded-button px-3 text-[13px] font-semibold transition-colors ${
+                  className={`flex min-h-11 items-center gap-2 whitespace-nowrap rounded-button px-3 text-[13px] font-semibold transition-colors @min-[840px]:gap-2.5 @min-[840px]:px-4 @min-[840px]:text-[14px] ${
                     active === link.href
                       ? 'bg-seafoam/15 text-white'
                       : 'text-white/75 hover:bg-white/5 hover:text-white'
