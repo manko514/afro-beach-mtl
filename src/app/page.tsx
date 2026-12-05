@@ -409,10 +409,6 @@ export default async function HomePage() {
                          it shows nothing at all. */
                       className={`flex flex-col ${theme.card}`}
                     >
-                      <div className="relative aspect-[16/10] w-full overflow-hidden">
-                        <Photo asset={pkg.photo} sizes="(max-width: 768px) 100vw, 33vw" />
-                      </div>
-
                       <div className="flex flex-1 flex-col p-6">
                         <h3>
                           <PackageName slug={pkg.slug} name={pkg.name} />
