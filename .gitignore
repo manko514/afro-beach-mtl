@@ -9,3 +9,6 @@ next-env.d.ts
 coverage
 
 .vercel
+
+# Supplied artwork worked on locally; the published copies live in the database.
+artwork/
