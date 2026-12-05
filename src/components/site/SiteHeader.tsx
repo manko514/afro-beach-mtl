@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Logo } from './Logo';
+import { Arrow } from './Arrow';
 import { TicketsButton } from './Buttons';
 import type { PublicAsset } from '@/lib/content/public-event';
 
@@ -14,19 +15,11 @@ const LINKS = [
   { href: '#faq', label: 'FAQ' },
 ];
 
-/**
- * The navigation bar: a dark petrol band above a sea teal hero.
- *
- * It stays put while scrolling and keeps a hairline beneath it, so it reads
- * as a bar rather than as part of whatever happens to be under it.
- *
- * The section highlight uses IntersectionObserver rather than scroll maths:
- * one callback per crossing instead of a listener firing on every pixel,
- * which matters on a phone.
- */
+/** Sticky navigation with section tracking and an expandable mobile menu. */
 export function SiteHeader({ logo }: { logo: PublicAsset | null }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState('#home');
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const sections = LINKS.map((link) => document.querySelector(link.href)).filter(
@@ -48,99 +41,134 @@ export function SiteHeader({ logo }: { logo: PublicAsset | null }) {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : '';
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const closeOnDesktop = () => {
+      if (desktop.matches) setOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && open) {
+        setOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+    desktop.addEventListener('change', closeOnDesktop);
+    document.addEventListener('keydown', closeOnEscape);
     return () => {
-      document.body.style.overflow = '';
+      desktop.removeEventListener('change', closeOnDesktop);
+      document.removeEventListener('keydown', closeOnEscape);
     };
   }, [open]);
 
   return (
-    <header className="on-dark sticky top-0 z-40 border-b border-white/15 bg-petrol text-white">
-      <div className="shell flex h-[4.5rem] items-center justify-between gap-6 lg:h-[5.25rem]">
-        <a href="#home" className="shrink-0" aria-label="Afro Beach MTL Africa, home">
-          {/* The reversed artwork, a quarter larger than elsewhere: this bar is
-              dark and the mark has to hold its own against the teal below. */}
+    <header className="on-dark sticky top-0 z-40 border-b border-seafoam/25 bg-petrol text-white shadow-[0_4px_24px_rgb(0_46_54/0.12)]">
+      <div className="shell flex h-20 items-center justify-between gap-3 px-5 sm:px-8 lg:h-24 lg:gap-4">
+        <a
+          href="#home"
+          className="shrink-0 py-2"
+          aria-label="Afro Beach MTL Africa, home"
+          onClick={() => {
+            setActive('#home');
+            setOpen(false);
+          }}
+        >
           <Logo asset={logo} reversed size="large" />
         </a>
 
-        {/* Manrope at 15px, the same family as the headings, so the bar
-            belongs to the page rather than to the browser. */}
         <nav
           aria-label="Main"
-          className="hidden lg:block"
+          className="hidden rounded-[10px] border border-white/10 bg-petrol-hover/40 p-1.5 lg:block"
           style={{ fontFamily: 'var(--font-display)' }}
         >
-          <ul className="flex items-center gap-8">
+          <ul className="flex items-center gap-0.5">
             {LINKS.map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
-                  aria-current={active === link.href ? 'true' : undefined}
-                  className={`relative py-2 text-[15px] font-semibold transition-colors ${
-                    active === link.href ? 'text-teal' : 'text-white hover:text-teal'
+                  aria-current={active === link.href ? 'location' : undefined}
+                  onClick={() => setActive(link.href)}
+                  className={`flex min-h-11 items-center gap-2 whitespace-nowrap rounded-button px-3 text-[13px] font-semibold transition-colors ${
+                    active === link.href
+                      ? 'bg-seafoam/15 text-white'
+                      : 'text-white/75 hover:bg-white/5 hover:text-white'
                   }`}
                 >
-                  {link.label}
-                  {active === link.href ? (
-                    <span aria-hidden className="absolute inset-x-0 -bottom-1 h-0.5 bg-teal" />
+                  {link.href === '#packages' ? (
+                    <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-champagne" />
                   ) : null}
+                  {link.label}
                 </a>
               </li>
             ))}
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2">
-          <TicketsButton className="btn btn-inverted h-11 px-5 text-xs hover:bg-surface sm:text-sm">
+        <div className="flex shrink-0 items-center gap-2 lg:border-l lg:border-white/15 lg:pl-4">
+          <TicketsButton className="btn btn-inverted gap-3 px-4 text-sm sm:px-6">
             Get tickets
+            <Arrow className="h-4 w-4" />
           </TicketsButton>
           <button
+            ref={menuButton}
             type="button"
-            className="-mr-2 flex h-11 w-11 items-center justify-center text-white lg:hidden"
+            className="flex h-12 w-12 items-center justify-center rounded-button border border-white/20 text-white transition-colors hover:bg-white/10 lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? 'Close menu' : 'Open menu'}
             onClick={() => setOpen((value) => !value)}
           >
             <svg
-              viewBox="0 0 20 20"
+              viewBox="0 0 24 24"
               className="h-5 w-5"
-              aria-hidden
+              aria-hidden="true"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.6"
+              strokeLinecap="round"
             >
-              {open ? <path d="M4 4l12 12M16 4L4 16" /> : <path d="M3 6h14M3 10h14M3 14h14" />}
+              {open ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 8h16M4 16h16" />}
             </svg>
           </button>
         </div>
       </div>
 
-      {open ? (
-        <nav
-          id="mobile-nav"
-          aria-label="Main"
-          className="border-t border-white/15 bg-petrol lg:hidden"
-          style={{ fontFamily: 'var(--font-display)' }}
-        >
-          <ul className="shell py-2">
-            {LINKS.map((link) => (
-              <li key={link.href} className="border-b border-white/10 last:border-0">
-                <a
-                  href={link.href}
-                  aria-current={active === link.href ? 'true' : undefined}
-                  className={`block py-5 text-xl font-semibold ${
-                    active === link.href ? 'text-teal' : 'text-white'
-                  }`}
-                  onClick={() => setOpen(false)}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      ) : null}
+      <nav
+        id="mobile-nav"
+        aria-label="Main"
+        hidden={!open}
+        className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-white/10 bg-petrol lg:hidden"
+        style={{ fontFamily: 'var(--font-display)' }}
+      >
+        <ul className="shell py-3">
+          {LINKS.map((link, index) => (
+            <li key={link.href} className="border-b border-white/10 last:border-0">
+              <a
+                href={link.href}
+                aria-current={active === link.href ? 'location' : undefined}
+                className={`my-1 flex min-h-14 items-center gap-4 rounded-button px-3 py-3 text-lg font-semibold transition-colors ${
+                  active === link.href
+                    ? 'bg-seafoam/15 text-white'
+                    : 'text-white/75 hover:bg-white/5 hover:text-white'
+                }`}
+                onClick={() => {
+                  setActive(link.href);
+                  setOpen(false);
+                }}
+              >
+                <span aria-hidden="true" className="text-[10px] font-medium tracking-widest text-seafoam">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                {link.label}
+                {link.href === '#packages' ? (
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-champagne" />
+                ) : null}
+                <span aria-hidden="true" className="ml-auto text-seafoam">
+                  <Arrow className="h-4 w-4" />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </header>
   );
 }
