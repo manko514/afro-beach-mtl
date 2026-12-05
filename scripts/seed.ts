@@ -395,14 +395,21 @@ async function main() {
       // booths-packages flyer that now opens the page. The dollar figure
       // follows from it at 12.0 GHS/USD, the same rate the other two
       // packages already use (35,000/2,917 and 60,000/5,000), and matches
-      // the flyer. The flyer also says 6 VIP tickets and 4 bottles against
-      // the 3-5 guests and 3 bottles here; neither was confirmed, so
-      // neither is changed.
+      // the flyer. Capacity and bottle count were confirmed the same day and
+      // now match it too: 4 bottles, and a party of up to 6.
+      //
+      // maxGuests, not minGuests, carries the flyer's figure. On the flyer a
+      // package is "N VIP TICKETS"; on the card it is a range, and for the
+      // other two the flyer's N is already the TOP of that range (8 tickets
+      // = 5-8 guests, 12 = 8-12). Only this package's top was wrong, at 5.
+      // Setting both ends to 6 would print "6-6 guests" and break a
+      // convention the other two already follow. The lower end of 3 was
+      // never contradicted by anything, so it stands.
       priceUsdMinor: 166_600,
       priceGhsMinor: 2_000_000,
       minGuests: 3,
-      maxGuests: 5,
-      bottleCount: 3,
+      maxGuests: 6,
+      bottleCount: 4,
       photoKey: 'PKG-AKWAABA-01',
       sortOrder: 0,
       // The reference does not say which bottles these are, so none are invented.
