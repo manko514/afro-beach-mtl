@@ -391,8 +391,15 @@ async function main() {
       subtitle: 'VIP Booth Package',
       description:
         'A private VIP booth with dedicated bottle service, for a small group. Seating, service and admission for your party are included.',
-      priceUsdMinor: 125_000,
-      priceGhsMinor: 1_500_000,
+      // GH₵20,000 confirmed by the owner on 5 December 2026, from the
+      // booths-packages flyer that now opens the page. The dollar figure
+      // follows from it at 12.0 GHS/USD, the same rate the other two
+      // packages already use (35,000/2,917 and 60,000/5,000), and matches
+      // the flyer. The flyer also says 6 VIP tickets and 4 bottles against
+      // the 3-5 guests and 3 bottles here; neither was confirmed, so
+      // neither is changed.
+      priceUsdMinor: 166_600,
+      priceGhsMinor: 2_000_000,
       minGuests: 3,
       maxGuests: 5,
       bottleCount: 3,
