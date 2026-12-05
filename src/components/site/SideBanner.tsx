@@ -149,8 +149,16 @@ export function SideBannerRail({
       // the rail only what the centre column can spare — the clamp keeps the
       // page readable, and whatever is left over is taken off the sides rather
       // than by stretching the photograph.
+      //
+      // The reserve is 62rem, not 56rem. At 56rem the centre column left the
+      // header bar about 750px, which the navigation filled to within 10px:
+      // widening it at all pushed Get tickets past the gutter. 62rem buys the
+      // bar the ~830px it needs. The cost falls here, and only in the band
+      // where this term binds rather than 100dvh/3: the rail is 224px instead
+      // of 272px at 1440x900, so more of the artwork is taken off the sides.
+      // At 1920x1080 the height term still wins and nothing changes.
       style={{
-        width: 'clamp(10rem, min(calc(100dvh / 3), calc((100vw - 56rem) / 2)), 22.5rem)',
+        width: 'clamp(10rem, min(calc(100dvh / 3), calc((100vw - 62rem) / 2)), 22.5rem)',
       }}
     >
       <div
