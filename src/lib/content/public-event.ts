@@ -1,4 +1,5 @@
 import { ARTIST_POSTERS } from './artist-posters';
+import { PACKAGE_PHOTOS } from './package-photos';
 import { cache } from 'react';
 import {
   SIDE_BANNERS,
@@ -379,7 +380,7 @@ export const getPublicEvent = cache(async (): Promise<PublicEvent | null> => {
       seatingNote: pkg.seatingNote,
       admissionNote: pkg.admissionNote,
       provisional: pkg.approval !== 'APPROVED',
-      photo: toAsset(pkg.photo),
+      photo: PACKAGE_PHOTOS[pkg.slug] ?? toAsset(pkg.photo),
       bottles: pkg.bottles.map((entry) => ({
         name: entry.bottle.name,
         category: entry.bottle.category,
