@@ -61,7 +61,12 @@ export function SiteHeader({ logo }: { logo: PublicAsset | null }) {
 
   return (
     <header className="on-dark sticky top-0 z-40 border-b border-seafoam/25 bg-petrol text-white shadow-[0_4px_24px_rgb(0_46_54/0.12)]">
-      <div className="shell flex h-20 items-center justify-between gap-3 px-5 sm:px-8 lg:h-24 lg:gap-4">
+      {/* No px-* here. `.shell` is in @layer components and Tailwind's
+          padding utilities are in @layer utilities, so a px-* class on this
+          element wins and pins the bar to a fixed inset while the rest of
+          the page keeps --spacing-gutter, which grows to 4rem at 1280px.
+          That put the logo 32px left of every section below it. */}
+      <div className="shell flex h-20 items-center justify-between gap-3 lg:h-24 lg:gap-4">
         <a
           href="#home"
           className="shrink-0 py-2"
@@ -103,7 +108,10 @@ export function SiteHeader({ logo }: { logo: PublicAsset | null }) {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2 lg:border-l lg:border-white/15 lg:pl-4">
-          <TicketsButton className="btn btn-inverted gap-3 px-4 text-sm sm:px-6">
+          {/* px-3 under 640px: at 320px the logo, this button and the
+              48px menu button together overran the gutter by 7px and the
+              menu button all but touched the screen edge. */}
+          <TicketsButton className="btn btn-inverted gap-3 px-3 text-sm sm:px-6">
             Get tickets
             <Arrow className="h-4 w-4" />
           </TicketsButton>
