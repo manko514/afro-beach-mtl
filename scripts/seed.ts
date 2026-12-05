@@ -138,6 +138,12 @@ const BOTTLES: { name: string; category: string; volumeMl: number | null }[] = [
   { name: 'Belaire Rosé', category: 'Sparkling', volumeMl: 750 },
   { name: 'Don Julio 1942', category: 'Tequila', volumeMl: 750 },
   { name: 'Clase Azul Reposado', category: 'Tequila', volumeMl: 750 },
+  // Added 5 December 2026 from the booths-packages flyer.
+  { name: 'Hennessy VSOP', category: 'Cognac', volumeMl: 750 },
+  { name: 'Hennessy XO', category: 'Cognac', volumeMl: 750 },
+  { name: 'Casamigos Blanco', category: 'Tequila', volumeMl: 750 },
+  { name: 'Casamigos Reposado', category: 'Tequila', volumeMl: 750 },
+  { name: 'Moët Nectar Rosé', category: 'Champagne', volumeMl: 750 },
 ];
 
 const ARTISTS: {
@@ -412,8 +418,12 @@ async function main() {
       bottleCount: 4,
       photoKey: 'PKG-AKWAABA-01',
       sortOrder: 0,
-      // The reference does not say which bottles these are, so none are invented.
-      bottles: [] as { name: string; quantity: number }[],
+      // From the flyer, 5 December 2026. Totals 4, matching bottleCount.
+      bottles: [
+        { name: 'Hennessy VSOP', quantity: 1 },
+        { name: 'Casamigos Blanco', quantity: 1 },
+        { name: 'Belaire Rosé', quantity: 2 },
+      ] as { name: string; quantity: number }[],
     },
     {
       slug: 'dimples',
@@ -428,7 +438,13 @@ async function main() {
       bottleCount: 6,
       photoKey: 'PKG-DIMPLES-01',
       sortOrder: 1,
-      bottles: [] as { name: string; quantity: number }[],
+      // From the flyer, 5 December 2026. Totals 6, matching bottleCount.
+      bottles: [
+        { name: 'Hennessy VSOP', quantity: 1 },
+        { name: 'Casamigos Reposado', quantity: 1 },
+        { name: 'Moët Nectar Rosé', quantity: 2 },
+        { name: 'Belaire Rosé', quantity: 2 },
+      ] as { name: string; quantity: number }[],
     },
     {
       slug: 'bombele',
@@ -443,15 +459,36 @@ async function main() {
       bottleCount: 8,
       photoKey: 'PKG-BOMBELE-01',
       sortOrder: 2,
+      // Replaced from the flyer, 5 December 2026. The list transcribed from
+      // the old reference mock-up also came to 8 but was a different eight
+      // (2 Ace of Spades, 2 Don Julio, 1 Clase Azul, 2 Belaire, 1 Moët Brut).
+      //
+      // The flyer writes two of these without a cuvee - "Ace of Spades" and
+      // "Clase Azul" - and they are mapped to the Brut and the Reposado
+      // already in the catalogue rather than creating near-duplicate rows.
+      // Those are each house's signature bottling, but the flyer does not
+      // say so: worth one question to the organisers.
       bottles: [
-        { name: 'Ace of Spades Brut', quantity: 2 },
-        { name: 'Don Julio 1942', quantity: 2 },
+        { name: 'Ace of Spades Brut', quantity: 1 },
         { name: 'Clase Azul Reposado', quantity: 1 },
-        { name: 'Belaire Rosé', quantity: 2 },
-        { name: 'Moët & Chandon Brut', quantity: 1 },
+        { name: 'Don Julio 1942', quantity: 1 },
+        { name: 'Hennessy XO', quantity: 1 },
+        { name: 'Moët Nectar Rosé', quantity: 4 },
       ],
     },
   ];
+
+  // The card prints bottleCount and the drawer prints the list. They are two
+  // fields, so they can disagree, and a card reading "4 bottles" over a list
+  // of three is the kind of thing nobody notices until a guest counts them.
+  for (const pkg of packages) {
+    const listed = pkg.bottles.reduce((sum, entry) => sum + entry.quantity, 0);
+    if (listed !== pkg.bottleCount) {
+      throw new Error(
+        `${pkg.slug}: bottleCount is ${pkg.bottleCount} but the list comes to ${listed}.`,
+      );
+    }
+  }
 
   const packageIds = new Map<string, string>();
   for (const pkg of packages) {
@@ -497,6 +534,18 @@ async function main() {
         update: { quantity: entry.quantity, sortOrder: index },
       });
     }
+
+    // Upsert alone only ever adds. Re-seeding a database that already held an
+    // earlier list would leave its dropped bottles attached to the package
+    // for ever, so the package would not match the flyer however often this
+    // ran. Bombele's list was replaced on 5 December 2026 and hit exactly
+    // this.
+    await db.packageBottle.deleteMany({
+      where: {
+        packageId: row.id,
+        bottleId: { notIn: pkg.bottles.map((entry) => bottleIds.get(entry.name)!) },
+      },
+    });
 
     const inclusions = [
       { label: 'Private VIP booth', kind: 'seating' },
