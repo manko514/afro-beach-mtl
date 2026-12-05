@@ -185,17 +185,46 @@ export function HeroCarousel({
             </div>
           );
         })}
+
+        {/* ------------------------------------------------- the lights */}
+        {/* A lighting rig over the frame. `screen` means these can only
+            add light, never take it away, so nothing on the artwork — the
+            dial code least of all — is dimmed or covered. The pools sit at
+            the corners and the sides, where stage lights actually fall,
+            and the middle of the flyer is left alone. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-10 overflow-hidden mix-blend-screen"
+        >
+          <span className="abm-stagelight abm-stagelight-1 absolute -left-[14%] -top-[22%] h-[85%] w-[46%] rounded-full bg-[#ff3f8e] blur-3xl" />
+          <span className="abm-stagelight abm-stagelight-2 absolute -right-[16%] -top-[18%] h-[80%] w-[42%] rounded-full bg-[#2ee6d6] blur-3xl" />
+          <span className="abm-stagelight abm-stagelight-3 absolute -bottom-[28%] left-[12%] h-[70%] w-[38%] rounded-full bg-[#ff3f8e] blur-3xl" />
+          <span className="abm-stagelight abm-stagelight-4 absolute -bottom-[24%] right-[8%] h-[62%] w-[34%] rounded-full bg-[#ffb36b] blur-3xl" />
+        </div>
       </div>
 
       {/* ------------------------------------------------------ the strip */}
       <div className="abm-hero-strip relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 bg-canvas px-4 pb-4 pt-3 sm:px-6 lg:px-8">
         <Ripples className="-bottom-44 right-6 h-[18rem] w-[18rem] text-petrol/[0.07]" />
 
+        {/* The rig again, down here. Over the artwork these lamps are
+            nearly a no-op — a bright flyer has no shadow for them to fall
+            in — but the strip is dark ground, and this is where the colour
+            actually swells and fades. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 overflow-hidden mix-blend-screen"
+        >
+          <span className="abm-stagelight abm-stagelight-2 absolute -left-[6%] -top-[120%] h-[320%] w-[32%] rounded-full bg-[#ff3f8e] blur-3xl" />
+          <span className="abm-stagelight abm-stagelight-4 absolute left-[34%] -top-[150%] h-[360%] w-[26%] rounded-full bg-[#2ee6d6] blur-3xl" />
+          <span className="abm-stagelight abm-stagelight-1 absolute right-[6%] -top-[130%] h-[330%] w-[30%] rounded-full bg-[#ff3f8e] blur-3xl" />
+        </div>
+
         <div
           // Keyed on the slide, so the words come up again each time the
           // artwork changes rather than sitting still through it.
           key={index}
-          className="min-w-0 animate-[abm-rise_700ms_ease-out] motion-reduce:animate-none"
+          className="relative min-w-0 animate-[abm-rise_700ms_ease-out] motion-reduce:animate-none"
         >
           <p className="abm-hero-eyebrow text-[10px] font-semibold uppercase tracking-[0.22em] text-berry sm:text-[11px]">
             {eyebrow}
@@ -204,7 +233,7 @@ export function HeroCarousel({
           <p className="abm-hero-meta mt-0.5 text-xs text-ink-muted">{meta}</p>
         </div>
 
-        <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
+        <div className="relative flex flex-wrap items-end gap-x-5 gap-y-3">
           <div className="flex flex-wrap gap-2">{actions}</div>
 
           {many ? (

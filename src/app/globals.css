@@ -494,3 +494,60 @@
 .abm-hero-strip :focus-visible {
   outline-color: var(--color-teal);
 }
+
+/* ------------------------------------------------- concert lights
+
+   Stage lighting behind and around the slider: coloured pools that
+   swell and fade on their own clocks, the way lamps on a rig do.
+
+   They are composited with `screen`, so they only ever add light.
+   That matters on this slider: the key artwork carries the dial code
+   a visitor needs in order to buy a ticket, and a lamp that darkened
+   or covered any part of it would be a lamp pointed the wrong way.
+   Screen over a bright flyer is nearly a no-op in the middle and
+   shows at the edges and in the navy around the frame, which is
+   exactly where stage lights fall.
+
+   Four of them, on durations that do not divide into one another, so
+   the rig never visibly repeats. */
+@keyframes abm-stagelight {
+  0%,
+  100% {
+    opacity: 0.16;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.62;
+    transform: scale(1.14) translate3d(0, -2%, 0);
+  }
+}
+
+.abm-stagelight {
+  animation: abm-stagelight 5s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+.abm-stagelight-1 {
+  animation-duration: 4.3s;
+}
+.abm-stagelight-2 {
+  animation-duration: 6.7s;
+  animation-delay: -1.9s;
+}
+.abm-stagelight-3 {
+  animation-duration: 5.3s;
+  animation-delay: -3.4s;
+}
+.abm-stagelight-4 {
+  animation-duration: 7.9s;
+  animation-delay: -0.8s;
+}
+
+/* Still lit, but still. The lamps stay at their mid strength rather
+   than disappearing, so the frame looks the same, just not moving. */
+@media (prefers-reduced-motion: reduce) {
+  .abm-stagelight {
+    animation-name: none;
+    opacity: 0.34;
+  }
+}
