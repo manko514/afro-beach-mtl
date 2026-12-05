@@ -1,5 +1,10 @@
 # Deployment
 
+> **Who deploys:** Claude, and only Claude. Codex must not run `vercel deploy`
+> or promote a deployment — see `AGENTS.md`. Vercel has no merge, so the last
+> promotion wins the aliases regardless of whose tree is newer, and on
+> 4 December 2026 two deploys nine minutes apart each reverted the other.
+
 ## Where it is now
 
 **Staging: <https://afro-beach-mtl.vercel.app>** — deployed 2 December 2026.
