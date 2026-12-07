@@ -90,7 +90,7 @@ export function MusicToggle({ src, title }: { src: string; title: string }) {
           }
         }}
         aria-pressed={playing}
-        className="flex items-center gap-2 border border-petrol bg-canvas px-4 py-2.5 text-xs font-semibold text-petrol shadow-none transition-colors hover:bg-aqua focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-petrol"
+        className="abm-music-toggle flex items-center gap-2 border border-petrol bg-canvas px-4 py-2.5 text-xs font-semibold text-petrol shadow-none transition-colors hover:bg-aqua focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-petrol"
       >
         <svg viewBox="0 0 16 16" aria-hidden className="h-3.5 w-3.5" fill="currentColor">
           {playing ? <path d="M4 2h3v12H4zM9 2h3v12H9z" /> : <path d="M3 1.5v13l11-6.5z" />}

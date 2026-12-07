@@ -1,0 +1,235 @@
+/* Public campaign theme, matched to the teal artist artwork. */
+.campaign-site {
+  --color-canvas: #00383e;
+  --color-surface: #06474d;
+  --color-aqua: #00454b;
+  --color-petrol: #002f34;
+  --color-petrol-hover: #002429;
+  --color-navy: #002f34;
+  --color-teal: #00ced2;
+  --color-peach: #00ced2;
+  --color-seafoam: #74ded6;
+  --color-ink: #fff4dc;
+  --color-ink-muted: #bfd5cf;
+  --color-line: #346268;
+  --color-champagne: #edca73;
+  --color-accent: #ff438f;
+  --color-pink: #ff0074;
+  color: var(--color-ink);
+  background: #002f34;
+  color-scheme: dark;
+}
+
+.campaign-site main > section:not(#home) {
+  background-image: linear-gradient(180deg, rgb(0 47 52 / 58%), rgb(0 47 52 / 85%)),
+    url('/media/campaign-teal-smoke-2026-12-07.webp');
+  background-position: center;
+  background-size: cover;
+  border-top: 1px solid rgb(237 202 115 / 18%);
+}
+
+.campaign-site #experience,
+.campaign-site #tickets {
+  background-image: linear-gradient(135deg, rgb(0 69 75 / 65%), rgb(0 35 40 / 88%)),
+    url('/media/campaign-teal-smoke-2026-12-07.webp');
+}
+
+.campaign-site #experience {
+  color: var(--color-ink);
+}
+
+.campaign-site #experience > svg {
+  color: var(--color-champagne);
+}
+
+.campaign-site #experience .lg\:border-petrol\/20 {
+  border-color: rgb(237 202 115 / 25%);
+}
+
+.campaign-site .eyebrow {
+  color: var(--color-seafoam);
+}
+
+.campaign-site .rule-accent {
+  width: 4.5rem;
+  background: linear-gradient(90deg, var(--color-champagne), var(--color-teal));
+}
+
+.campaign-site .btn-primary {
+  background: #e80069;
+  border-color: #ff438f;
+  color: #fff8e9;
+}
+
+.campaign-site .btn-primary:not(:disabled):hover {
+  background: #bf0057;
+  border-color: #ff83b6;
+}
+
+.campaign-site .btn-secondary,
+.campaign-site .btn-quiet {
+  color: var(--color-ink);
+  border-color: rgb(237 202 115 / 55%);
+  background: rgb(0 47 52 / 72%);
+}
+
+.campaign-site .btn-secondary:not(:disabled):hover,
+.campaign-site .btn-quiet:not(:disabled):hover {
+  color: #002f34;
+  background: var(--color-teal);
+  border-color: var(--color-teal);
+}
+
+.campaign-site .btn-inverted {
+  background: var(--color-teal);
+  border-color: var(--color-teal);
+  color: #002f34;
+}
+
+.campaign-site .btn-inverted:not(:disabled):hover {
+  background: #8ce9e1;
+  border-color: #8ce9e1;
+}
+
+.campaign-site :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline-color: var(--color-champagne);
+}
+
+.campaign-site ::selection {
+  background: #00ced2;
+  color: #002f34;
+}
+
+.campaign-site header {
+  background: rgb(0 38 43 / 97%);
+  border-bottom-color: rgb(237 202 115 / 35%);
+}
+
+.campaign-site header a[aria-current='location'] {
+  color: #fff4dc;
+  background: rgb(0 206 210 / 14%);
+  box-shadow: inset 0 -2px #edca73;
+}
+
+.campaign-site .abm-hero-strip {
+  background: #00383e;
+  border-top: 1px solid rgb(237 202 115 / 30%);
+}
+
+.campaign-site .abm-hero-strip h1 {
+  color: var(--color-ink);
+}
+
+.campaign-site .abm-hero-eyebrow {
+  color: var(--color-champagne);
+}
+
+.campaign-site .abm-hero-strip button.rounded-full {
+  color: var(--color-ink);
+  border-color: rgb(237 202 115 / 50%);
+}
+
+.campaign-site .abm-hero-strip button.rounded-full:hover {
+  background: #006068;
+  border-color: var(--color-teal);
+}
+
+.campaign-site #packages article {
+  --color-dusk-pink: #06474d;
+  --color-sunset: #06474d;
+  --color-charcoal: #002c32;
+  --color-berry: #fff4dc;
+  --color-cognac: #fff4dc;
+  --color-platinum: #fff4dc;
+  border: 1px solid rgb(237 202 115 / 65%);
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgb(0 20 25 / 20%);
+}
+
+.campaign-site #lineup article,
+.campaign-site #tickets article,
+.campaign-site #lineup .lg\:grid-cols-\[22rem_1fr\] {
+  border-color: rgb(237 202 115 / 30%);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: rgb(0 47 52 / 80%);
+}
+
+.campaign-site #tickets article h3 {
+  color: var(--color-champagne);
+}
+
+.campaign-site #tickets .display.text-petrol {
+  color: var(--color-teal);
+}
+
+.campaign-site #venue .border-petrol {
+  border-color: rgb(237 202 115 / 45%);
+}
+
+.campaign-site #faq .bg-teal,
+.campaign-site #venue .bg-teal {
+  background: linear-gradient(145deg, #00ced2, #18aaa9);
+  color: #002f34;
+}
+
+.campaign-site footer {
+  border-top: 1px solid rgb(237 202 115 / 35%);
+  background: #00282e;
+}
+
+.campaign-site .fixed.bottom-0.bg-canvas {
+  background: #002f34;
+  border-color: rgb(237 202 115 / 45%);
+}
+
+/* Older hero styles assume a cream canvas; keep controls legible in this theme. */
+.campaign-site .abm-hero-strip [aria-live] {
+  color: var(--color-ink-muted);
+}
+.campaign-site .abm-hero-strip .btn-primary {
+  background: #e80069;
+  border-color: #ff438f;
+  color: #fff8e9;
+}
+.campaign-site .abm-hero-strip .btn-primary:hover {
+  background: #bf0057;
+  border-color: #ff83b6;
+  color: #fff8e9;
+}
+.campaign-site .abm-hero-strip .btn-quiet:hover {
+  background: var(--color-teal);
+  border-color: var(--color-teal);
+  color: #002f34;
+}
+.campaign-site #experience .text-petrol\/85 {
+  color: var(--color-ink-muted);
+}
+.campaign-site #experience .text-petrol\/15 {
+  color: var(--color-champagne);
+  opacity: 0.65;
+}
+.campaign-site #experience .border-petrol\/20 {
+  border-color: rgb(237 202 115 / 25%);
+}
+.campaign-site #faq .text-petrol\/60 {
+  color: var(--color-champagne);
+}
+.campaign-site #booths button.text-petrol {
+  color: var(--color-ink);
+  border-color: var(--color-champagne);
+}
+.campaign-site #booths button.text-petrol:hover {
+  color: #002f34;
+  background: var(--color-teal);
+}
+
+.campaign-site .abm-music-toggle {
+  background: #002f34;
+  border-color: rgb(237 202 115 / 55%);
+  color: var(--color-ink);
+}
+.campaign-site .abm-music-toggle:hover {
+  background: #06474d;
+}

@@ -165,6 +165,7 @@ export default async function HomePage() {
 
   return (
     <PurchaseProvider event={event}>
+      <div className="campaign-site">
       <script
         type="application/ld+json"
         // Serialised from our own data, never from user input.
@@ -219,10 +220,10 @@ export default async function HomePage() {
                 meta={`${eventDate} · ${event.venueName}`}
                 actions={
                   <>
-                    <TicketsButton className="btn abm-cta h-11 min-h-0 border-peach bg-peach px-5 text-xs font-semibold text-navy hover:border-navy hover:bg-navy hover:text-white">
+                    <TicketsButton className="btn btn-primary abm-cta h-11 min-h-0 px-5 text-xs font-semibold">
                       Get tickets
                     </TicketsButton>
-                    <ReserveButton className="btn h-11 min-h-0 border-navy/35 bg-transparent px-5 text-xs font-semibold text-navy hover:border-navy hover:bg-navy hover:text-white">
+                    <ReserveButton className="btn btn-quiet h-11 min-h-0 px-5 text-xs font-semibold">
                       Reserve VIP
                     </ReserveButton>
                   </>
@@ -877,6 +878,7 @@ export default async function HomePage() {
         <TicketsButton className="btn btn-primary flex-1 text-xs">Get tickets</TicketsButton>
       </div>
       <div aria-hidden className="h-[4.5rem] sm:hidden" />
+      </div>
     </PurchaseProvider>
   );
 }
