@@ -233,3 +233,95 @@
 .campaign-site .abm-music-toggle:hover {
   background: #06474d;
 }
+
+/* Moving light is painted behind each section's content, never over the flyers
+   or controls. The isolated section contains both the blending and the overflow. */
+.campaign-site main > section:not(#home) {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+
+.campaign-site main > section:not(#home)::before,
+.campaign-site main > section:not(#home)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  mix-blend-mode: screen;
+  transform-origin: center;
+}
+
+.campaign-site main > section:not(#home)::before {
+  background-image:
+    radial-gradient(ellipse at 8% 24%, rgb(0 222 218 / 42%), transparent 48%),
+    radial-gradient(ellipse at 94% 82%, rgb(0 191 207 / 32%), transparent 45%),
+    conic-gradient(from 170deg at 14% -8%, transparent 0deg, rgb(0 232 218 / 20%) 13deg, transparent 30deg);
+  opacity: 0.56;
+  animation: campaign-teal-light 14s ease-in-out infinite alternate;
+}
+
+.campaign-site main > section:not(#home)::after {
+  background-image:
+    radial-gradient(ellipse at 91% 14%, rgb(237 202 115 / 24%), transparent 42%),
+    radial-gradient(ellipse at 6% 88%, rgb(255 0 116 / 17%), transparent 40%),
+    conic-gradient(from 162deg at 88% -12%, transparent 0deg, rgb(237 202 115 / 14%) 12deg, transparent 28deg);
+  opacity: 0.48;
+  animation: campaign-gold-light 19s ease-in-out -7s infinite alternate;
+}
+
+.campaign-site main > section:nth-of-type(even)::before {
+  animation-delay: -8s;
+  animation-duration: 17s;
+}
+.campaign-site main > section:nth-of-type(even)::after {
+  animation-delay: -13s;
+}
+
+@keyframes campaign-teal-light {
+  from { transform: translate3d(-5%, -3%, 0) rotate(-5deg) scale(1.08); opacity: 0.36; }
+  to { transform: translate3d(6%, 4%, 0) rotate(6deg) scale(1.2); opacity: 0.82; }
+}
+
+@keyframes campaign-gold-light {
+  from { transform: translate3d(5%, -4%, 0) rotate(6deg) scale(1.08); opacity: 0.28; }
+  to { transform: translate3d(-6%, 5%, 0) rotate(-7deg) scale(1.18); opacity: 0.68; }
+}
+
+.campaign-site #packages article,
+.campaign-site #tickets article {
+  box-shadow: 0 12px 32px rgb(0 20 25 / 20%), 0 0 24px rgb(0 206 210 / 9%);
+  transition: border-color 240ms ease, box-shadow 240ms ease;
+}
+.campaign-site #packages article:hover,
+.campaign-site #tickets article:hover {
+  border-color: #74ded6;
+  box-shadow: 0 12px 32px rgb(0 20 25 / 24%), 0 0 30px rgb(0 206 210 / 20%);
+}
+
+.campaign-site[data-lighting='paused'] main > section:not(#home)::before,
+.campaign-site[data-lighting='paused'] main > section:not(#home)::after,
+.campaign-site[data-lighting='paused'] .abm-stagelight {
+  animation-play-state: paused;
+}
+
+@media (max-width: 640px) {
+  .campaign-site main > section:not(#home)::before,
+  .campaign-site main > section:not(#home)::after {
+    animation-duration: 22s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campaign-site main > section:not(#home)::before,
+  .campaign-site main > section:not(#home)::after {
+    animation: none;
+    transform: none;
+    opacity: 0.4;
+  }
+  .campaign-lighting-toggle {
+    display: none;
+  }
+}

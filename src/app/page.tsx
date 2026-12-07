@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getPublicEvent, type PublicArtist } from '@/lib/content/public-event';
 import { PurchaseProvider } from '@/components/checkout/PurchaseProvider';
 import { SiteHeader } from '@/components/site/SiteHeader';
+import { CampaignTheme } from '@/components/site/CampaignTheme';
 import { ReserveButton, TicketsButton, ViewPackageButton } from '@/components/site/Buttons';
 import { BrowsablePlan } from '@/components/site/BrowsablePlan';
 import { Photo } from '@/components/media/Photo';
@@ -165,7 +166,7 @@ export default async function HomePage() {
 
   return (
     <PurchaseProvider event={event}>
-      <div className="campaign-site">
+      <CampaignTheme>
       <script
         type="application/ld+json"
         // Serialised from our own data, never from user input.
@@ -878,7 +879,7 @@ export default async function HomePage() {
         <TicketsButton className="btn btn-primary flex-1 text-xs">Get tickets</TicketsButton>
       </div>
       <div aria-hidden className="h-[4.5rem] sm:hidden" />
-      </div>
+      </CampaignTheme>
     </PurchaseProvider>
   );
 }
