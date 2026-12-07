@@ -79,8 +79,11 @@ export default async function HomePage() {
   // The promotions either side of the page, and the same ones as cards where
   // a rail will not fit.
   const rightBanners = event.sideBanners.filter((banner) => banner.slot === 'RIGHT');
-  // Temporarily mirror the right-hand promotion on the left as requested.
-  const leftBanners = rightBanners;
+  // The left rail used to be hard-wired to the right one's banners, which is
+  // why Kweku Smoke stood on both sides. The owner supplied DJ Dimple
+  // Nipple's artwork for the left on 7 December 2026, so each rail reads its
+  // own slot again and side-banners.ts decides what stands where.
+  const leftBanners = event.sideBanners.filter((banner) => banner.slot === 'LEFT');
 
   // Event posters stay whole so the lineup and ticket details remain readable.
   // Artist banners keep their side rails and cards further down the page.

@@ -68,6 +68,17 @@ export const SIDE_BANNERS: SideBannerConfig[] = [
   },
   {
     assetKey: 'ARTIST-BANNER-DJ-DIMPLE-NIPPLE-01',
+    // Supplied by the organiser for the left rail on 2026-12-07. Shipped as
+    // a file rather than left to the register: the database row behind this
+    // key never reached production, which is why the left rail was showing
+    // the right rail's banner instead.
+    artwork: {
+      url: '/media/dj-dimple-nipple-banner-2026-12-07.webp',
+      width: 672,
+      height: 2000,
+      altText:
+        'Artist announcement: DJ Dimple Nipple, live DJ set, Nigeria. Afro Beach MTL Africa, Friday 25 December 2026 at Alora Beach, Accra, Ghana. Dial *714*11*90# to purchase tickets or visit afrobeachgh.com.',
+    },
     name: 'DJ Dimple Nipple',
     role: 'International guest DJ',
     slot: 'LEFT',
