@@ -36,10 +36,15 @@ export function MusicToggle({ src, title }: { src: string; title: string }) {
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    if (window.sessionStorage.getItem(CHOICE) === 'off') return;
     const element = audio.current;
     if (!element) return;
+    // Before the opt-out check, not after. The volume used to be set only on
+    // the path that also tries to start the track, so a visitor who had
+    // pressed pause and then pressed play again got the track at full volume
+    // — the one person on the page who had already said they wanted less of
+    // it. The level belongs to the element, not to the attempt.
     element.volume = 0.45;
+    if (window.sessionStorage.getItem(CHOICE) === 'off') return;
 
     const events = ['pointerdown', 'keydown', 'touchstart'] as const;
     const stopListening = () => {
@@ -65,14 +70,21 @@ export function MusicToggle({ src, title }: { src: string; title: string }) {
     // Lifted clear of the phone's fixed ticket bar, which is about 76px tall
     // and otherwise sits on top of this control.
     <div className="fixed bottom-24 left-4 z-30 print:hidden sm:bottom-4">
-            {/* Preloaded, so the first press starts the track rather than starting
-          a download. It is 2.3MB at 128kbps — a quarter of the trailer that
-          was taken out, and the cost of music that begins when asked. */}
+      {/* Metadata only, not the audio.
+          The track is 4MB. With preload="auto" every visitor paid for it on
+          arrival whether or not they ever heard a note — on a Ghanaian mobile
+          connection that is the single largest thing the page fetches, and
+          most of it was wasted on anyone who pressed pause or never pressed
+          anything. The browser now fetches the file when play() is called,
+          which is either the attempt above or the visitor's own press.
+          The cost is a moment of silence before the first note instead of a
+          moment of silence while 4MB arrives in the background; the saving is
+          every visitor who does not want music. */}
       <audio
         ref={audio}
         src={src}
         loop
-        preload="auto"
+        preload="metadata"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       />
