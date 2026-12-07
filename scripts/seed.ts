@@ -51,10 +51,10 @@ const ASSETS: AssetSeed[] = [
       'The event’s own key artwork, drawn as a full-width banner: 2400 by 800 (three times as wide as it is tall), at least 1600px wide. Shown across the top of the page with nothing printed over it, so whatever it says is what visitors read. Artwork of any other shape is shown whole and centred instead of being cropped to fit.',
   },
   {
-    key: 'ARTIST-BANNER-KWEKU-SMOKE-01',
+    key: 'ARTIST-BANNER-STONEBWOY-01',
     category: 'ARTIST',
     requiredSpec:
-      'Vertical promotional banner for the headliner. Drawn 1:3 — 600 by 1800 or larger — which is the shape of a full-height rail on a 1920 by 1080 screen. The rail runs the whole height of the window, so on a shorter or narrower window the artwork is cropped at the SIDES: keep the face and all wording inside the middle third, and let the background run to the edges. Never a white margin.',
+      'Vertical promotional banner for the headline live performance. Drawn 1:3 — 600 by 1800 or larger — which is the shape of a full-height rail on a 1920 by 1080 screen. The rail runs the whole height of the window, so on a shorter or narrower window the artwork is cropped at the SIDES: keep the face and all wording inside the middle third, and let the background run to the edges. Never a white margin.',
   },
   {
     key: 'ARTIST-BANNER-DJ-DIMPLE-NIPPLE-01',
@@ -152,7 +152,10 @@ const ARTISTS: {
   roleLabel: string;
   sortOrder: number;
 }[] = [
-  { name: 'Kweku Smoke', role: 'HEADLINE_PERFORMANCE', roleLabel: 'Special live performance', sortOrder: 0 },
+  // Stonebwoy replaced Kweku Smoke on 7 December 2026. A database already
+  // seeded still holds the old name; src/lib/content/artist-overrides.ts is
+  // what makes the live site right without an edit to that row.
+  { name: 'Stonebwoy', role: 'HEADLINE_PERFORMANCE', roleLabel: 'Special live performance', sortOrder: 0 },
   { name: 'Ogee The MC', role: 'HOST', roleLabel: 'Hosted by', sortOrder: 1 },
   { name: 'DJ Vyrusky', role: 'DJ', roleLabel: 'International DJ', sortOrder: 2 },
   { name: 'DJ Mohtorious', role: 'DJ', roleLabel: 'International DJ', sortOrder: 3 },

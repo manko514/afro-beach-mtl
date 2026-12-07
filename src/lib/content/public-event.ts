@@ -1,4 +1,6 @@
+import { ARTIST_OVERRIDES } from './artist-overrides';
 import { ARTIST_POSTERS } from './artist-posters';
+import { PACKAGE_COPY } from './package-copy';
 import { cache } from 'react';
 import {
   SIDE_BANNERS,
@@ -369,7 +371,8 @@ export const getPublicEvent = cache(async (): Promise<PublicEvent | null> => {
       id: pkg.id,
       slug: pkg.slug,
       name: pkg.name,
-      subtitle: pkg.subtitle,
+      // The row still names the performer this booth was written around.
+      subtitle: PACKAGE_COPY[pkg.slug]?.subtitle ?? pkg.subtitle,
       description: pkg.description,
       priceUsdMinor: pkg.priceUsdMinor,
       priceGhsMinor: pkg.priceGhsMinor,
@@ -521,17 +524,27 @@ export const getPublicEvent = cache(async (): Promise<PublicEvent | null> => {
     logoReversed: toAsset(logoReversed),
     packages,
     tickets,
-    artists: event.artists.map((artist) => ({
-      id: artist.id,
-      name: artist.name,
-      role: artist.role,
-      roleLabel: artist.roleLabel,
-      biography: artist.biography,
-      instagram: artist.instagram,
-      spotify: artist.spotify,
-      website: artist.website,
-      photo: ARTIST_POSTERS[artist.name] ?? toAsset(artist.photo),
-    })),
+    artists: event.artists.map((artist) => {
+      // The bill can change without the database changing with it, so the
+      // name the page shows is not always the name the row holds. The
+      // poster is then looked up on the name shown, not the name stored:
+      // a replaced artist must not inherit their predecessor's photograph,
+      // and the biography and social links are dropped for the same reason
+      // — they belonged to whoever the row was written for.
+      const override = ARTIST_OVERRIDES[artist.name];
+      const name = override?.name ?? artist.name;
+      return {
+        id: artist.id,
+        name,
+        role: artist.role,
+        roleLabel: override?.roleLabel ?? artist.roleLabel,
+        biography: override ? null : artist.biography,
+        instagram: override ? null : artist.instagram,
+        spotify: override ? null : artist.spotify,
+        website: override ? null : artist.website,
+        photo: ARTIST_POSTERS[name] ?? (override ? null : toAsset(artist.photo)),
+      };
+    }),
     booths,
     zones: event.zones.map((zone) => ({
       id: zone.id,

@@ -238,9 +238,9 @@ designer, against the measurements above. A reference image was named in the
 brief but did not arrive, so nothing here was matched against it.
 
 `src/lib/content/side-banners.ts` is the whole configuration — name, role,
-artwork key, side, order, destination and rotation. Adding Kweku Smoke's
-co-performers is an entry there, a register entry in the seed, and an uploaded
-file; no layout work.
+artwork key, side, order, destination and rotation. Adding the rest of the
+lineup is an entry there, a register entry in the seed, and an uploaded file;
+no layout work.
 
 **The rails fade up once**, the first time they come into view, and never again
 — opacity and transform only, so nothing on the page moves. A visitor who has
@@ -260,14 +260,16 @@ No glow, no shadow bloom, no hover animation: the brief rules those out and the
 artwork carries itself.
 
 `src/lib/content/side-banners.ts` is the whole configuration — name, role,
-artwork key, side, order, destination and rotation. Adding Kweku Smoke's
-co-performers is an entry there, a register entry in the seed, and an uploaded
-file; no layout work.
+artwork key, side, order, destination and rotation. Adding the rest of the
+lineup is an entry there, a register entry in the seed, and an uploaded file;
+no layout work.
 
-**One thing for the organisers.** The banners state Kweku Smoke as headliner
-and DJ Dimple Nipple as international guest DJ. That is the organisers' own
-claim, published as supplied, exactly as the key artwork is — it is not a
-booking this site can vouch for.
+**One thing for the organisers.** The banners state Stonebwoy as the headline
+live performance and DJ Dimple Nipple as international guest DJ. That is the
+organisers' own claim, published as supplied, exactly as the key artwork is —
+it is not a booking this site can vouch for. Kweku Smoke was billed as
+headliner until 7 December 2026 and came off the site that day; the festival
+flyer that names him is withdrawn from the hero until a replacement arrives.
 
 The lineup was seeded as *DJ Dimples Nipple* and was renamed to *DJ Dimple
 Nipple* on 2 December 2026 to match the banner, on the organisers' instruction.
@@ -458,8 +460,9 @@ tests pass; `next build` and `tsc` are clean.
 
 ### The music
 
-Kweku Smoke’s *Bombele* plays on the home page, looping at 45% volume, with a
-permanent control to stop it. **It is published on the organisers’
+Stonebwoy and Davido’s *Activate* plays on the home page, looping at 45%
+volume, with a permanent control to stop it. It replaced Kweku Smoke’s
+*Bombele* on 7 December 2026. **It is published on the organisers’
 confirmation that they hold the rights, given on 2 December 2026**, and that
 confirmation is the whole basis for it. A commercial recording needs two
 clearances — the recording itself and the composition — and the file supplied

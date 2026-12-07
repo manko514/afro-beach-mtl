@@ -80,10 +80,9 @@ export default async function HomePage() {
   // The promotions either side of the page, and the same ones as cards where
   // a rail will not fit.
   const rightBanners = event.sideBanners.filter((banner) => banner.slot === 'RIGHT');
-  // The left rail used to be hard-wired to the right one's banners, which is
-  // why Kweku Smoke stood on both sides. The owner supplied DJ Dimple
-  // Nipple's artwork for the left on 7 December 2026, so each rail reads its
-  // own slot again and side-banners.ts decides what stands where.
+  // The left rail used to be hard-wired to the right one's banners, so one
+  // artist stood on both sides. Each rail reads its own slot now, and
+  // side-banners.ts decides what stands where.
   const leftBanners = event.sideBanners.filter((banner) => banner.slot === 'LEFT');
   // An artist now stands on both rails, so the same artist appears twice in
   // this list — once per slot. A rail wants that, because it is what the two
@@ -109,12 +108,20 @@ export default async function HomePage() {
       alt: 'Afro Beach MTL Africa: 20 days to go. 25 December 2026 at Alora Beach, Accra, Ghana. Dial *714*11*90# or visit afrobeachgh.com for tickets.',
       label: '20 days to go',
     },
-    {
-      key: 'festival-poster-2026-12-04',
-      url: '/media/festival-poster-2026-12-04.png',
-      alt: 'Afro Beach MTL Africa festival, Friday 25 December 2026 at Alora Beach, Accra, Ghana. Headliner Kweku Smoke, official host Ogee The MC, with live DJ sets and entertainment. Dial *714*11*90# to purchase tickets.',
-      label: 'Festival lineup and tickets',
-    },
+    // The festival flyer is not here.
+    //
+    // It sets HEADLINER KWEKU SMOKE across the middle of the artwork in type
+    // a third of the poster high, and he came off the bill on 7 December
+    // 2026. The wording is part of the image, so there is no way to show the
+    // flyer and not show his name. Repainting the organisers' own artwork to
+    // read STONEBWOY is not this file's business either: that is their
+    // designer's work and their sign-off.
+    //
+    // So the slide is withdrawn until a flyer with the right headliner
+    // arrives, and the file stays in public/media so dropping the
+    // replacement in is all that is needed. Nothing is lost by its absence:
+    // the DJs it lists are on the lineup, and the dial code is in the
+    // payment instructions, the hero and the footer.
     ...(event.keyArtwork?.url
       ? [{
           key: event.keyArtwork.key,

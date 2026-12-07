@@ -93,15 +93,17 @@ const DJ_DIMPLE_NIPPLE = {
 /**
  * Both artists on both rails, in opposite order.
  *
- * On the organisers' instruction of 2026-12-07: Kweku Smoke's banner came off
- * the rails, and the two that remain share them. The order is deliberately
+ * On the organisers' instruction of 2026-12-07: Kweku Smoke came off the bill
+ * altogether and the two artists that remain share both rails. The order is
+ * deliberately
  * mirrored — the right rail opens on Stonebwoy, the left on DJ Dimple Nipple —
  * so the two rails are never showing the same artist at the same moment. Both
  * rotate on the same eight-second timer and both start at the first entry, so
  * that opposition holds for as long as the page is open rather than drifting.
  *
- * Kweku Smoke's artwork is still in public/media; putting him back is one
- * placement, not an upload. He remains the headliner on the hero artwork.
+ * Stonebwoy took the headline slot. His rail artwork is the only photograph
+ * of him the organisers have supplied, which is why the lineup card shows a
+ * silhouette drawn from it rather than a flyer of its own.
  */
 export const SIDE_BANNERS: SideBannerConfig[] = [
   { ...STONEBWOY, slot: 'RIGHT', priority: 0 },
