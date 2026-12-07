@@ -98,7 +98,7 @@ export default async function HomePage() {
   const heroSlides: HeroSlide[] = [
     {
       key: 'booth-packages-2026-12-05',
-      url: '/media/booth-packages-1440x900-2026-12-05.jpg',
+      url: '/media/booth-packages-teal-1440x900-2026-12-07.jpg',
       alt: 'Afro Beach MTL Africa booth packages: No Days Off, GHC 20,000 / USD 1,666 with 6 VIP tickets; Dimples After Dark, GHC 35,000 / USD 2,917 with 8 VIP tickets; Bombele, GHC 60,000 / USD 5,000 with 12 VIP tickets. 25 December 2026 at Alora Beach, Accra, Ghana. Table reservations: +233248527464.',
       label: 'Booth packages and table reservations',
     },
