@@ -50,71 +50,78 @@ export const SIDE_BANNER_ROTATION: Record<SideBannerSlot, number | null> = {
   RIGHT: 8000,
 };
 
+/**
+ * The artwork itself, declared once per artist.
+ *
+ * An artist now stands on both rails, so the file, its dimensions and its
+ * alternative text would otherwise be written twice and drift apart. The
+ * placements below reference these; only the slot and the order differ.
+ */
+const STONEBWOY = {
+  assetKey: 'ARTIST-BANNER-STONEBWOY-01',
+  name: 'Stonebwoy',
+  role: 'Live performance',
+  destination: 'TICKETS',
+  // Supplied by the organiser on 2026-12-07.
+  artwork: {
+    url: '/media/stonebwoy-banner-2026-12-07.webp',
+    width: 670,
+    height: 2000,
+    altText:
+      'Artist announcement: Stonebwoy, live performance, Ghana. Afro Beach MTL Africa, Friday 25 December 2026 at Alora Beach, Accra, Ghana. Dial *714*11*90# to purchase tickets or visit afrobeachgh.com.',
+  },
+} satisfies Omit<SideBannerConfig, 'slot' | 'priority'>;
+
+const DJ_DIMPLE_NIPPLE = {
+  assetKey: 'ARTIST-BANNER-DJ-DIMPLE-NIPPLE-01',
+  name: 'DJ Dimple Nipple',
+  role: 'International guest DJ',
+  destination: 'TICKETS',
+  // Supplied by the organiser on 2026-12-07. Shipped as a file rather than
+  // left to the register: the database row behind this key never reached
+  // production, which is why the left rail once showed the right rail's
+  // banner instead.
+  artwork: {
+    url: '/media/dj-dimple-nipple-banner-2026-12-07.webp',
+    width: 672,
+    height: 2000,
+    altText:
+      'Artist announcement: DJ Dimple Nipple, live DJ set, Nigeria. Afro Beach MTL Africa, Friday 25 December 2026 at Alora Beach, Accra, Ghana. Dial *714*11*90# to purchase tickets or visit afrobeachgh.com.',
+  },
+} satisfies Omit<SideBannerConfig, 'slot' | 'priority'>;
+
+/**
+ * Both artists on both rails, in opposite order.
+ *
+ * On the organisers' instruction of 2026-12-07: Kweku Smoke's banner came off
+ * the rails, and the two that remain share them. The order is deliberately
+ * mirrored — the right rail opens on Stonebwoy, the left on DJ Dimple Nipple —
+ * so the two rails are never showing the same artist at the same moment. Both
+ * rotate on the same eight-second timer and both start at the first entry, so
+ * that opposition holds for as long as the page is open rather than drifting.
+ *
+ * Kweku Smoke's artwork is still in public/media; putting him back is one
+ * placement, not an upload. He remains the headliner on the hero artwork.
+ */
 export const SIDE_BANNERS: SideBannerConfig[] = [
-  {
-    assetKey: 'ARTIST-BANNER-KWEKU-SMOKE-01',
-    // Supplied by the organiser for publication on 2026-12-04.
-    artwork: {
-      url: '/media/kweku-smoke-banner-2026-12-04.png',
-      width: 724,
-      height: 2172,
-      altText: 'Afro Beach MTL Africa presents Kweku Smoke, headliner performing live, with ticket information and Steelbull Entertainment.',
-    },
-    name: 'Kweku Smoke',
-    role: 'Headliner, performing live',
-    slot: 'RIGHT',
-    priority: 0,
-    destination: 'TICKETS',
-  },
-  {
-    assetKey: 'ARTIST-BANNER-STONEBWOY-01',
-    // Supplied by the organiser for the right rail on 2026-12-07. It joins
-    // Kweku Smoke in that slot rather than replacing him, so the rail now
-    // alternates between the two every eight seconds — which is what the
-    // rotation above was built for.
-    artwork: {
-      url: '/media/stonebwoy-banner-2026-12-07.webp',
-      width: 670,
-      height: 2000,
-      altText:
-        'Artist announcement: Stonebwoy, live performance, Ghana. Afro Beach MTL Africa, Friday 25 December 2026 at Alora Beach, Accra, Ghana. Dial *714*11*90# to purchase tickets or visit afrobeachgh.com.',
-    },
-    name: 'Stonebwoy',
-    role: 'Live performance',
-    slot: 'RIGHT',
-    priority: 1,
-    destination: 'TICKETS',
-  },
-  {
-    assetKey: 'ARTIST-BANNER-DJ-DIMPLE-NIPPLE-01',
-    // Supplied by the organiser for the left rail on 2026-12-07. Shipped as
-    // a file rather than left to the register: the database row behind this
-    // key never reached production, which is why the left rail was showing
-    // the right rail's banner instead.
-    artwork: {
-      url: '/media/dj-dimple-nipple-banner-2026-12-07.webp',
-      width: 672,
-      height: 2000,
-      altText:
-        'Artist announcement: DJ Dimple Nipple, live DJ set, Nigeria. Afro Beach MTL Africa, Friday 25 December 2026 at Alora Beach, Accra, Ghana. Dial *714*11*90# to purchase tickets or visit afrobeachgh.com.',
-    },
-    name: 'DJ Dimple Nipple',
-    role: 'International guest DJ',
-    slot: 'LEFT',
-    priority: 0,
-    destination: 'TICKETS',
-  },
+  { ...STONEBWOY, slot: 'RIGHT', priority: 0 },
+  { ...DJ_DIMPLE_NIPPLE, slot: 'LEFT', priority: 0 },
+  { ...DJ_DIMPLE_NIPPLE, slot: 'RIGHT', priority: 1 },
+  { ...STONEBWOY, slot: 'LEFT', priority: 1 },
   /*
     The rest of the lineup goes here as its artwork arrives. Each one needs a
     register entry in scripts/seed.ts and an approved 1:3 file; nothing else
     changes.
 
-    { assetKey: 'ARTIST-BANNER-DJ-VYRUSKY-01',        name: 'DJ Vyrusky',        role: 'International DJ', slot: 'LEFT',  priority: 1, destination: 'TICKETS' },
-    { assetKey: 'ARTIST-BANNER-DJ-VIPER-01',          name: 'DJ Viper',          role: 'International DJ', slot: 'RIGHT', priority: 1, destination: 'TICKETS' },
-    { assetKey: 'ARTIST-BANNER-DJ-MOHTORIOUS-01',     name: 'DJ Mohtorious',     role: 'International DJ', slot: 'LEFT',  priority: 2, destination: 'TICKETS' },
+    { assetKey: 'ARTIST-BANNER-DJ-VYRUSKY-01',         name: 'DJ Vyrusky',         role: 'International DJ', slot: 'LEFT',  priority: 2, destination: 'TICKETS' },
     { assetKey: 'ARTIST-BANNER-DJ-BELLA-WORLDWIDE-01', name: 'DJ Bella Worldwide', role: 'International DJ', slot: 'RIGHT', priority: 2, destination: 'TICKETS' },
   */
 ];
 
-/** Every asset key the banners refer to, for one query rather than several. */
-export const SIDE_BANNER_ASSET_KEYS = SIDE_BANNERS.map((banner) => banner.assetKey);
+/**
+ * Every asset key the banners refer to, for one query rather than several.
+ *
+ * Deduplicated: an artist standing on both rails is two placements but one
+ * register entry, and asking the database for the same key twice is noise.
+ */
+export const SIDE_BANNER_ASSET_KEYS = [...new Set(SIDE_BANNERS.map((banner) => banner.assetKey))];

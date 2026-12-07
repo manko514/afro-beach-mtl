@@ -84,6 +84,14 @@ export default async function HomePage() {
   // Nipple's artwork for the left on 7 December 2026, so each rail reads its
   // own slot again and side-banners.ts decides what stands where.
   const leftBanners = event.sideBanners.filter((banner) => banner.slot === 'LEFT');
+  // An artist now stands on both rails, so the same artist appears twice in
+  // this list — once per slot. A rail wants that, because it is what the two
+  // rails rotate through; the cards do not, because the phone has no slots
+  // and would simply print each artist twice under one key. First placement
+  // wins, which keeps the cards in the rails' own order.
+  const cardBanners = event.sideBanners.filter(
+    (banner, at, all) => all.findIndex((other) => other.assetKey === banner.assetKey) === at,
+  );
 
   // Event posters stay whole so the lineup and ticket details remain readable.
   // Artist banners keep their side rails and cards further down the page.
@@ -512,9 +520,9 @@ export default async function HomePage() {
                     rails either side of the page; here they are the same banners
                     as cards, so a phone sees them too rather than losing them
                     with the layout. */}
-                {event.sideBanners.length > 0 ? (
+                {cardBanners.length > 0 ? (
                   <div className="mt-12">
-                    <SideBannerCards banners={event.sideBanners} />
+                    <SideBannerCards banners={cardBanners} />
                   </div>
                 ) : null}
 
