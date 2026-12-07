@@ -184,7 +184,7 @@ export default async function HomePage() {
         />
 
         <div className="min-w-0 flex-1">
-          <MusicToggle src="/media/bombele.mp3" title="Kweku Smoke, Bombele" />
+          <MusicToggle src="/media/activate-stonebwoy-davido.mp3" title="Stonebwoy &amp; Davido, Activate" />
 
           <SiteHeader logo={event.logoReversed ?? event.logo} />
 
