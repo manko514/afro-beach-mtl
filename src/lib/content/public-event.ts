@@ -472,7 +472,25 @@ export const getPublicEvent = cache(async (): Promise<PublicEvent | null> => {
     sideBanners: [...SIDE_BANNERS]
       .sort((a, b) => a.priority - b.priority)
       .flatMap((banner) => {
-        const asset = toAsset(bannersByKey.get(banner.assetKey) ?? null);
+        const row = toAsset(bannersByKey.get(banner.assetKey) ?? null);
+        // A banner whose artwork ships with the release does not need a
+        // register row to exist first. It used to: the row was fetched, and
+        // a banner without one was dropped before the override was ever
+        // looked at, so adding an artist meant reaching the production
+        // database — which is the thing shipping the file is meant to avoid.
+        // The row is now what fills in the gaps, not the gate.
+        const asset: PublicAsset | null = banner.artwork
+          ? {
+              key: banner.assetKey,
+              category: row?.category ?? 'ARTIST_BANNER',
+              status: 'APPROVED',
+              requiredSpec: row?.requiredSpec ?? 'Organiser-supplied 1:3 artist banner, shipped with the release.',
+              credit: row?.credit ?? null,
+              ...banner.artwork,
+              focalX: 50,
+              focalY: 50,
+            }
+          : row;
         if (!asset?.url) return [];
         return [
           {
@@ -481,7 +499,7 @@ export const getPublicEvent = cache(async (): Promise<PublicEvent | null> => {
             role: banner.role,
             slot: banner.slot,
             destination: banner.destination,
-            asset: banner.artwork ? { ...asset, ...banner.artwork, focalX: 50, focalY: 50 } : asset,
+            asset,
           },
         ];
       }),

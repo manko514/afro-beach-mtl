@@ -67,6 +67,25 @@ export const SIDE_BANNERS: SideBannerConfig[] = [
     destination: 'TICKETS',
   },
   {
+    assetKey: 'ARTIST-BANNER-STONEBWOY-01',
+    // Supplied by the organiser for the right rail on 2026-12-07. It joins
+    // Kweku Smoke in that slot rather than replacing him, so the rail now
+    // alternates between the two every eight seconds — which is what the
+    // rotation above was built for.
+    artwork: {
+      url: '/media/stonebwoy-banner-2026-12-07.webp',
+      width: 670,
+      height: 2000,
+      altText:
+        'Artist announcement: Stonebwoy, live performance, Ghana. Afro Beach MTL Africa, Friday 25 December 2026 at Alora Beach, Accra, Ghana. Dial *714*11*90# to purchase tickets or visit afrobeachgh.com.',
+    },
+    name: 'Stonebwoy',
+    role: 'Live performance',
+    slot: 'RIGHT',
+    priority: 1,
+    destination: 'TICKETS',
+  },
+  {
     assetKey: 'ARTIST-BANNER-DJ-DIMPLE-NIPPLE-01',
     // Supplied by the organiser for the left rail on 2026-12-07. Shipped as
     // a file rather than left to the register: the database row behind this
