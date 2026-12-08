@@ -80,6 +80,38 @@ oversell tests mean anything.
 
 ### 1. Database
 
+> ## ⚠ THIS PROJECT CANNOT CURRENTLY BE REDEPLOYED (8 December 2026)
+>
+> The Vercel project holds **no database URL at all** — not `DATABASE_URL`,
+> not `POSTGRES_PRISMA_URL`, not `POSTGRES_URL`, which are the three names
+> `src/lib/db/client.ts` accepts. `vercel env ls production` lists eight
+> variables and none of them is a connection string.
+>
+> The live site works anyway, because Vercel resolves environment variables
+> when a deployment is **built**, and the running deployment was built while a
+> value still existed. It is a bottle with the cork in. **The next deployment
+> takes the site down**: a production deploy on 8 December returned
+> `PrismaClientInitializationError` on every page and had to be rolled back by
+> promoting the previous build.
+>
+> Restoring it needs a connection string, which needs the Supabase database
+> password, which nobody has and Supabase will not show after creation. So the
+> repair is a planned operation with a few minutes of downtime, in this order:
+>
+> 1. Supabase → Settings → Database → **Reset database password**. This breaks
+>    the running deployment the moment it happens, because its baked-in URL
+>    carries the old password. Expect the site to be down from here.
+> 2. Add **both** to Vercel, production scope: `DATABASE_URL` as the
+>    transaction pooler on **6543** (what the serverless app uses), and
+>    `DIRECT_DATABASE_URL` as the session pooler on **5432** (migrations and
+>    scripts, which transaction mode cannot run).
+> 3. `npx vercel --prod` and confirm the homepage returns 200.
+>
+> Do not start this without the time to finish it. Do not mark either variable
+> **Sensitive** unless you have stored the value somewhere else first — that
+> flag is what made both of these unreadable and unrecoverable in the first
+> place.
+
 > **Reaching the production database when you have no password.** Both
 > `DIRECT_DATABASE_URL` and `ADMIN_INITIAL_PASSWORD` are marked **Sensitive**
 > in Vercel, which makes them write-only: `vercel env pull` returns the string
