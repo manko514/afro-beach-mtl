@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Anton, Bodoni_Moda, Inter, Manrope } from 'next/font/google';
+import { Anton, Bodoni_Moda, Inter, Manrope, Poppins } from 'next/font/google';
 import './globals.css';
 
 /*
@@ -52,6 +52,24 @@ const anton = Anton({
   variable: '--font-condensed',
 });
 
+/*
+  Poppins exists for one thing: the countdown number the site draws onto the
+  organisers' artwork. The flyer is set in a geometric sans with a circular
+  zero, and the number has to sit in the same hole the old one came out of
+  without looking like a different poster. Manrope is close but not that,
+  and the join would show at the size this type is set.
+
+  It is loaded at one weight and used in one component. Nothing else on the
+  site may use it: a third text face in the running copy would be a
+  regression, not a feature.
+*/
+const poppins = Poppins({
+  subsets: ['latin'],
+  display: 'swap',
+  weight: ['700'],
+  variable: '--font-poster',
+});
+
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3060';
 
 export const metadata: Metadata = {
@@ -89,7 +107,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${manrope.variable} ${bodoni.variable} ${anton.variable}`}
+      className={`${inter.variable} ${manrope.variable} ${bodoni.variable} ${anton.variable} ${poppins.variable}`}
     >
       <body>
         <a

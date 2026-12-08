@@ -37,10 +37,18 @@ import { Ripples } from './Ripples';
 
 export type HeroSlide = {
   key: string;
-  url: string;
   alt: string;
   /** What this slide is, for assistive technology. */
   label: string;
+  /** A picture to show. Omitted when the slide draws itself. */
+  url?: string;
+  /**
+   * A slide the site renders rather than one it merely displays — the
+   * countdown, whose number is type over a plate rather than pixels in a
+   * file. It is handed the same box an image would get, so the stage, the
+   * fade between slides and the controls do not know the difference.
+   */
+  content?: ReactNode;
 };
 
 const ADVANCE_MS = 9000;
@@ -171,17 +179,23 @@ export function HeroCarousel({
               aria-hidden={!current}
               inert={!current}
             >
-              <Image
-                src={slide.url}
-                alt={slide.alt}
-                fill
-                // The first is the page's largest paint; the rest wait until
-                // the browser is idle rather than competing with it.
-                priority={position === 0}
-                loading={position === 0 ? undefined : 'lazy'}
-                sizes="100vw"
-                className="object-contain"
-              />
+              {slide.content ? (
+                <div role="img" aria-label={slide.alt} className="h-full w-full">
+                  {slide.content}
+                </div>
+              ) : (
+                <Image
+                  src={slide.url!}
+                  alt={slide.alt}
+                  fill
+                  // The first is the page's largest paint; the rest wait until
+                  // the browser is idle rather than competing with it.
+                  priority={position === 0}
+                  loading={position === 0 ? undefined : 'lazy'}
+                  sizes="100vw"
+                  className="object-contain"
+                />
+              )}
             </div>
           );
         })}

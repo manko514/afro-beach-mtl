@@ -15,6 +15,7 @@ const NAV = [
   { href: '/admin/tickets', label: 'Tickets', permission: 'tickets.manage' },
   { href: '/admin/promos', label: 'Promotions', permission: 'promos.manage' },
   { href: '/admin/content', label: 'Content & media', permission: 'content.manage' },
+  { href: '/admin/countdown', label: 'Countdown', permission: 'content.manage' },
   { href: '/admin/people', label: 'People', permission: 'dashboard.view' },
   { href: '/admin/audit', label: 'Audit log', permission: 'audit.view' },
 ] as const;

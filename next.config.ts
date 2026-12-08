@@ -8,6 +8,12 @@ const nextConfig: NextConfig = {
   // built on; without this Next picks a workspace root by walking up and
   // guesses wrong.
   turbopack: { root: import.meta.dirname },
+  // `next dev` owns .next, so a production build run beside a dev server
+  // fights it for the same directory. Setting NEXT_DIST_DIR sends the build
+  // somewhere else; unset — as it is on Vercel — nothing changes. Note that
+  // Next adds that directory to tsconfig's "include" as it builds, so revert
+  // tsconfig.json afterwards.
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   images: {
     formats: ['image/avif', 'image/webp'],
     // Remote photography is served from the configured object store / CDN only.

@@ -554,3 +554,37 @@
 }
 
 /* Animated campaign spotlights and pause controls are defined in campaign.css. */
+
+/* ----------------------------------------------------------- countdown
+
+   The number the site draws onto the organisers' countdown artwork. It
+   breathes rather than pulses: a seven-second cycle, and the brightness
+   moves by a few percent, not by a third. At this size the type is the
+   loudest thing on the page already, and a flashing number next to a dial
+   code reads as an advertisement rather than a poster.
+
+   The glow is a drop-shadow in the artwork's own teal, which is why it is
+   set here and not as an opacity on the text — fading the text itself
+   would lift it off the plate and show the join. */
+@keyframes abm-countdown-breathe {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 18px rgba(46, 220, 216, 0.16));
+  }
+  50% {
+    filter: drop-shadow(0 0 46px rgba(46, 220, 216, 0.42));
+  }
+}
+
+.abm-countdown-breathe {
+  animation: abm-countdown-breathe 7s ease-in-out infinite;
+  will-change: filter;
+}
+
+/* Lit, but not moving. */
+@media (prefers-reduced-motion: reduce) {
+  .abm-countdown-breathe {
+    animation-name: none;
+    filter: drop-shadow(0 0 26px rgba(46, 220, 216, 0.24));
+  }
+}

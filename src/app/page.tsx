@@ -8,6 +8,8 @@ import { ReserveButton, TicketsButton, ViewPackageButton } from '@/components/si
 import { BrowsablePlan } from '@/components/site/BrowsablePlan';
 import { Photo } from '@/components/media/Photo';
 import { HeroCarousel, type HeroSlide } from '@/components/site/HeroCarousel';
+import { CountdownSlide } from '@/components/site/CountdownArtwork';
+import { countdownAlt, countdownCopy, daysUntilEvent } from '@/lib/countdown';
 import { SideBannerCards, SideBannerRail } from '@/components/site/SideBanner';
 import { HowToBuy } from '@/components/site/HowToBuy';
 import { MusicToggle } from '@/components/site/MusicToggle';
@@ -95,12 +97,33 @@ export default async function HomePage() {
 
   // Event posters stay whole so the lineup and ticket details remain readable.
   // Artist banners keep their side rails and cards further down the page.
+  // The countdown leads. It is the one slide that is different every day, it
+  // carries the dial code, and it is the only thing here that would look
+  // neglected if it were wrong — which it was, reading "20 DAYS TO GO" from
+  // the 4th until the 8th. It drops out of the deck by itself after the
+  // event; see src/lib/countdown.ts.
+  //
   // The order is deliberate, and the booth-packages flyer is last on purpose.
   // It is the newest artwork and the most useful, but until it is reissued it
   // prints GHC 60,000 for BHIM Royalty where the cards below sell at 70,000,
   // so a visitor who reads only the first slide should not be reading the
   // superseded price. Put it back at the top the day a corrected file lands.
+  const countdownDays = daysUntilEvent();
   const heroSlides: HeroSlide[] = [
+    ...(countdownCopy(countdownDays)
+      ? [{
+          key: 'countdown',
+          alt: countdownAlt(countdownDays),
+          label: 'Days to go',
+          content: (
+            <CountdownSlide
+              plateUrl="/media/countdown-plate-1672x941.png"
+              initialDays={countdownDays}
+              priority
+            />
+          ),
+        }]
+      : []),
     ...(event.keyArtwork?.url
       ? [{
           key: event.keyArtwork.key,
@@ -122,12 +145,6 @@ export default async function HomePage() {
       url: '/media/festival-poster-teal-1440x900-2026-12-07.jpg',
       alt: 'Afro Beach MTL Africa festival, Friday 25 December 2026 at Alora Beach, Accra, Ghana. Headliner Stonebwoy, official host Ogee The MC, with live DJ sets from DJ Dimples Nipple, DJ Vyrusky, DJ MC Viper and DJ Bella Worldwide. Dial *714*11*90# to purchase tickets. Table reservations: +233248527464.',
       label: 'Festival lineup and tickets',
-    },
-    {
-      key: 'countdown-20-days-2026-12-04',
-      url: '/media/countdown-20-days-2026-12-04.png',
-      alt: 'Afro Beach MTL Africa: 20 days to go. 25 December 2026 at Alora Beach, Accra, Ghana. Dial *714*11*90# or visit afrobeachgh.com for tickets.',
-      label: '20 days to go',
     },
     {
       // Supplied 8 December 2026, and the first flyer to carry the renamed
