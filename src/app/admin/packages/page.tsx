@@ -3,7 +3,7 @@ import { requireStaff } from '@/lib/auth/guard';
 import { EVENT_SLUG } from '@/lib/content/public-event';
 import { ActionForm, Check, Field } from '@/components/admin/ActionControls';
 import { updatePackage } from '../actions';
-import { formatMoney } from '@/lib/money';
+import { formatMoney, minorToMajor } from '@/lib/money';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,9 +25,11 @@ export default async function AdminPackagesPage() {
       <p className="eyebrow">Catalogue</p>
       <h1 className="display mt-2 text-3xl">Booth packages</h1>
       <p className="mt-4 max-w-prose text-sm leading-relaxed text-ink-muted">
-        Prices are entered in minor units — pesewas and cents — because that is how they are stored and
-        charged. {formatMoney(100_000, 'GHS')} is 100000. A package stays off live sale until it is marked
-        as approved, which is the organisers&rsquo; sign-off that these figures match the signed schedule.
+        Prices are entered as amounts — type {formatMoney(100_000, 'GHS')} as 1000, and pesewas or cents
+        after a decimal point if you need them. They are stored as whole pesewas and cents, which is the
+        only way to add money up without rounding errors, and the conversion happens on save. A package
+        stays off live sale until it is marked as approved, which is the organisers&rsquo; sign-off that
+        these figures match the signed schedule.
       </p>
 
       <div className="mt-10 space-y-10">
@@ -54,21 +56,23 @@ export default async function AdminPackagesPage() {
                 <Field name="name" label="Name" defaultValue={pkg.name} required />
                 <Field name="subtitle" label="Subtitle" defaultValue={pkg.subtitle} required />
                 <Field
-                  name="priceGhsMinor"
-                  label="Price, GHS in pesewas"
+                  name="priceGhs"
+                  label="Price in Ghana cedis"
                   type="number"
-                  min={1}
-                  defaultValue={pkg.priceGhsMinor}
-                  hint={`= ${formatMoney(pkg.priceGhsMinor, 'GHS')}`}
+                  min={0.01}
+                  step="0.01"
+                  defaultValue={minorToMajor(pkg.priceGhsMinor, 'GHS')}
+                  hint={`currently ${formatMoney(pkg.priceGhsMinor, 'GHS')}, stored as ${pkg.priceGhsMinor.toLocaleString('en-US')} pesewas`}
                   required
                 />
                 <Field
-                  name="priceUsdMinor"
-                  label="Price, USD in cents"
+                  name="priceUsd"
+                  label="Price in US dollars"
                   type="number"
-                  min={1}
-                  defaultValue={pkg.priceUsdMinor}
-                  hint={`= ${formatMoney(pkg.priceUsdMinor, 'USD')}`}
+                  min={0.01}
+                  step="0.01"
+                  defaultValue={minorToMajor(pkg.priceUsdMinor, 'USD')}
+                  hint={`currently ${formatMoney(pkg.priceUsdMinor, 'USD')}, stored as ${pkg.priceUsdMinor.toLocaleString('en-US')} cents`}
                   required
                 />
                 <Field name="minGuests" label="Minimum guests" type="number" min={1} defaultValue={pkg.minGuests} required />

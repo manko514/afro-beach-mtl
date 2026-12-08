@@ -10,7 +10,24 @@ import { collectReleaseBlockers, mayGoLive } from '@/lib/release-guard';
 import { releaseExpired } from '@/lib/orders/expire';
 import { providerByName } from '@/lib/payments';
 import { issueCredentials } from '@/lib/orders/credentials';
+import { majorToMinor } from '@/lib/money';
 import type { Permission } from '@/lib/auth/rbac';
+
+/**
+ * A price as an operator types it: 20000, or 20000.50.
+ *
+ * Checked as text rather than coerced to a number, because coercion accepts
+ * things nobody meant. "20000.555" would round to a price that was never
+ * entered, "2e4" would be read as 20000, and an empty field would become
+ * zero. A price is worth refusing outright instead of guessing at.
+ */
+const money = (label: string) =>
+  z
+    .string()
+    .trim()
+    .regex(/^\d{1,9}(\.\d{1,2})?$/, `${label} must be an amount like 20000 or 20000.50.`)
+    .transform(Number)
+    .refine((n) => n > 0, `${label} must be more than zero.`);
 
 /**
  * Admin mutations.
@@ -98,8 +115,11 @@ export async function updatePackage(formData: FormData): Promise<ActionResult> {
           name: z.string().trim().min(1).max(80),
           subtitle: z.string().trim().min(1).max(120),
           description: z.string().trim().min(1).max(2000),
-          priceUsdMinor: z.coerce.number().int().positive(),
-          priceGhsMinor: z.coerce.number().int().positive(),
+          // Amounts, not minor units: the form asks for 20000, not 2000000.
+          // Validated as text so "20000.555" is refused outright rather than
+          // silently rounded into a price nobody typed.
+          priceUsd: money('The dollar price'),
+          priceGhs: money('The cedi price'),
           minGuests: z.coerce.number().int().min(1).max(50),
           maxGuests: z.coerce.number().int().min(1).max(50),
           bottleCount: z.coerce.number().int().min(0).max(50),
@@ -109,8 +129,8 @@ export async function updatePackage(formData: FormData): Promise<ActionResult> {
           name: formData.get('name'),
           subtitle: formData.get('subtitle'),
           description: formData.get('description'),
-          priceUsdMinor: formData.get('priceUsdMinor'),
-          priceGhsMinor: formData.get('priceGhsMinor'),
+          priceUsd: formData.get('priceUsd'),
+          priceGhs: formData.get('priceGhs'),
           minGuests: formData.get('minGuests'),
           maxGuests: formData.get('maxGuests'),
           bottleCount: formData.get('bottleCount'),
@@ -123,11 +143,16 @@ export async function updatePackage(formData: FormData): Promise<ActionResult> {
 
       const db = getPrisma();
       const before = await db.boothPackage.findUniqueOrThrow({ where: { id: input.id } });
-      const { id, ...data } = input;
+      const { id, priceGhs, priceUsd, ...rest } = input;
 
       const after = await db.boothPackage.update({
         where: { id },
-        data: { ...data, approval: approve ? 'APPROVED' : 'PROVISIONAL' },
+        data: {
+          ...rest,
+          priceGhsMinor: majorToMinor(priceGhs, 'GHS'),
+          priceUsdMinor: majorToMinor(priceUsd, 'USD'),
+          approval: approve ? 'APPROVED' : 'PROVISIONAL',
+        },
       });
 
       await audit(db, {
