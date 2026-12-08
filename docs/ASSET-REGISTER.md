@@ -45,9 +45,9 @@ That is enforced by a database constraint, not only by the form.
 | `BOTTLE-CLASE-AZUL-REPOSADO` | required | — | Product photograph of Clase Azul Reposado on a plain background, at least 800x1200, licensed for use. |
 | `BOTTLE-DON-JULIO-1942` | required | — | Product photograph of Don Julio 1942 on a plain background, at least 800x1200, licensed for use. |
 | `BOTTLE-MO-T-CHANDON-BRUT` | required | — | Product photograph of Moët & Chandon Brut on a plain background, at least 800x1200, licensed for use. |
-| `PKG-AKWAABA-01` | required | — | Approved bottle-service photograph for the Akwaaba booth. Landscape, at least 1600px wide. A real table setting, not a stock image. |
-| `PKG-BOMBELE-01` | required | — | Approved bottle-service photograph for the Bombele signature booth. Landscape, at least 1600px wide. |
-| `PKG-DIMPLES-01` | required | — | Approved bottle-service photograph for the Dimples booth. Landscape, at least 1600px wide. |
+| `PKG-AKWAABA-01` | required | — | Approved bottle-service photograph for The Hype booth (key kept from its former name, Akwaaba). Landscape, at least 1600px wide. A real table setting, not a stock image. |
+| `PKG-BOMBELE-01` | required | — | Approved bottle-service photograph for the BHIM Royalty signature booth (key kept from its former name, Bombele). Landscape, at least 1600px wide. |
+| `PKG-DIMPLES-01` | required | — | Approved bottle-service photograph for the Dimples After Dark booth. Landscape, at least 1600px wide. |
 
 ## Artists
 

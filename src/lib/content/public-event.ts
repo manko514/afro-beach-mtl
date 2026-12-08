@@ -306,7 +306,7 @@ export const getPublicEvent = cache(async (): Promise<PublicEvent | null> => {
         },
       },
       tickets: { where: { isPublished: true }, orderBy: { sortOrder: 'asc' } },
-      booths: { orderBy: { code: 'asc' }, include: { package: { select: { id: true, name: true } } } },
+      booths: { orderBy: { code: 'asc' }, include: { package: { select: { id: true, name: true, slug: true } } } },
       zones: { orderBy: { sortOrder: 'asc' } },
       faqs: { where: { isPublished: true }, orderBy: { sortOrder: 'asc' } },
       instructions: { where: { isActive: true }, orderBy: { sortOrder: 'asc' } },
@@ -353,7 +353,12 @@ export const getPublicEvent = cache(async (): Promise<PublicEvent | null> => {
       code: booth.code,
       section: booth.section,
       packageId: booth.packageId,
-      packageName: booth.package?.name ?? null,
+      // Through the same override as the card above it. A booth on the floor
+      // plan labelled with the package's old name would contradict the card
+      // a visitor just read, and the plan is how they pick one.
+      packageName: booth.package
+        ? PACKAGE_COPY[booth.package.slug]?.name ?? booth.package.name
+        : null,
       capacity: booth.capacity,
       x: booth.x,
       y: booth.y,
@@ -370,8 +375,11 @@ export const getPublicEvent = cache(async (): Promise<PublicEvent | null> => {
     return {
       id: pkg.id,
       slug: pkg.slug,
-      name: pkg.name,
-      // The row still names the performer this booth was written around.
+      // The flyer renames packages faster than the rows do, and the rows are
+      // the organisers' to edit. Wording only: the price, the capacity and
+      // the bottle count beneath are read straight from the row, because a
+      // figure a file could change is a figure nobody can trust.
+      name: PACKAGE_COPY[pkg.slug]?.name ?? pkg.name,
       subtitle: PACKAGE_COPY[pkg.slug]?.subtitle ?? pkg.subtitle,
       description: pkg.description,
       priceUsdMinor: pkg.priceUsdMinor,

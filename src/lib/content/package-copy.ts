@@ -15,12 +15,24 @@
  * nobody can trust.
  */
 export type PackageCopyOverride = {
+  name?: string;
   subtitle?: string;
 };
 
+/**
+ * Renamed on the organisers' booth-packages flyer of 7 December 2026.
+ *
+ * The slug is untouched on purpose. It is what the booths, the orders and
+ * the per-package typography in PackageName are keyed on, and a package that
+ * changes its name has not become a different package. The admin still shows
+ * each row under the name it holds, which is what an organiser editing it
+ * needs to see.
+ *
+ * Dimples After Dark is absent because the flyer did not rename it.
+ */
 export const PACKAGE_COPY: Record<string, PackageCopyOverride> = {
-  // The row reads 'The Kweku Smoke experience'. He came off the bill on
-  // 7 December 2026 and the organisers asked for Stonebwoy in his place
-  // everywhere he appeared, this booth included.
-  bombele: { subtitle: 'The Stonebwoy experience' },
+  akwaaba: { name: 'The Hype' },
+  // BHIM is Stonebwoy's own movement, which is why the subtitle set when he
+  // replaced Kweku Smoke on this booth still reads true under the new name.
+  bombele: { name: 'BHIM Royalty', subtitle: 'The Stonebwoy experience' },
 };

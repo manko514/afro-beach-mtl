@@ -105,19 +105,19 @@ const ASSETS: AssetSeed[] = [
     key: 'PKG-AKWAABA-01',
     category: 'BOTTLE_SERVICE',
     requiredSpec:
-      'Approved bottle-service photograph for the Akwaaba booth. Landscape, at least 1600px wide. A real table setting, not a stock image.',
+      'Approved bottle-service photograph for The Hype booth (key kept from its former name, Akwaaba). Landscape, at least 1600px wide. A real table setting, not a stock image.',
   },
   {
     key: 'PKG-DIMPLES-01',
     category: 'BOTTLE_SERVICE',
     requiredSpec:
-      'Approved bottle-service photograph for the Dimples booth. Landscape, at least 1600px wide.',
+      'Approved bottle-service photograph for the Dimples After Dark booth. Landscape, at least 1600px wide.',
   },
   {
     key: 'PKG-BOMBELE-01',
     category: 'BOTTLE_SERVICE',
     requiredSpec:
-      'Approved bottle-service photograph for the Bombele signature booth. Landscape, at least 1600px wide.',
+      'Approved bottle-service photograph for the BHIM Royalty signature booth (key kept from its former name, Bombele). Landscape, at least 1600px wide.',
   },
   {
     key: 'SPONSOR-AFRO-BEACH-MTL',
@@ -396,7 +396,9 @@ async function main() {
   const packages = [
     {
       slug: 'akwaaba',
-      name: 'Akwaaba',
+      // Renamed on the flyer of 7 December 2026, from Akwaaba. The slug is
+      // deliberately left alone: the booths and the orders are keyed on it.
+      name: 'The Hype',
       subtitle: 'VIP Booth Package',
       description:
         'A private VIP booth with dedicated bottle service, for a small group. Seating, service and admission for your party are included.',
@@ -430,7 +432,7 @@ async function main() {
     },
     {
       slug: 'dimples',
-      name: 'Dimples',
+      name: 'Dimples After Dark',
       subtitle: 'VIP Booth Package',
       description:
         'A larger private booth with extended bottle service, suited to a group arriving together.',
@@ -451,7 +453,9 @@ async function main() {
     },
     {
       slug: 'bombele',
-      name: 'Bombele',
+      // Renamed on the flyer of 7 December 2026, from Bombele. BHIM is
+      // Stonebwoy's own movement, and he took the headline slot the same day.
+      name: 'BHIM Royalty',
       subtitle: 'Signature VIP Booth',
       description:
         'The signature booth: premium position, eight bottles, dedicated service and express entry for your group.',
