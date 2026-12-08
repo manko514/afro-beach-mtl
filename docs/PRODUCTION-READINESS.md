@@ -109,13 +109,24 @@ number and record another. So the table above is what `scripts/seed.ts` writes
 into a database built from scratch, and a database that already exists — which
 includes production — is brought to it one of two ways:
 
-* on `/admin/packages`, by hand, which is also where approval is ticked; or
+* on `/admin/packages`, by hand, which is also where approval is ticked;
 * with `node --import tsx scripts/dev/apply-booth-pricing.ts --apply`, pointed
-  at the right `DATABASE_URL`. It prints a diff and writes nothing without
-  `--apply`, it is safe to run twice, and it does **not** touch approval:
-  granting a package the right to be sold stays a human decision. Verified
-  against a local database on 7 December 2026, including the case where the
-  row held the stale GH₵15,000.
+  at the right `DIRECT_DATABASE_URL`. It prints a diff and writes nothing
+  without `--apply`, it is safe to run twice, and it does **not** touch
+  approval: granting a package the right to be sold stays a human decision; or
+* in the **Supabase dashboard's SQL Editor**, which is the only one of the
+  three that needs no stored secret at all — see DEPLOYMENT.md.
+
+**Applied to production on 8 December 2026**, through the SQL Editor, and
+verified by reading the three rows back. The live cards now print GH₵20,000,
+GH₵35,000 and GH₵70,000. All three remain `PROVISIONAL`; approval was
+deliberately left alone.
+
+Worth recording, because it was not obvious: production was not merely one
+price behind. It had **none** of the 5 December flyer — two packages carried no
+bottle list at all and Bombele still held the original reference mock-up, with
+2× Don Julio 1942 and a Moët & Chandon Brut that no flyer ever mentioned. The
+seed had been correct since 5 December; nothing had ever carried it across.
 
 ### 2. Ticket prices
 

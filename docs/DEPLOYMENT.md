@@ -80,6 +80,26 @@ oversell tests mean anything.
 
 ### 1. Database
 
+> **Reaching the production database when you have no password.** Both
+> `DIRECT_DATABASE_URL` and `ADMIN_INITIAL_PASSWORD` are marked **Sensitive**
+> in Vercel, which makes them write-only: `vercel env pull` returns the string
+> `[SENSITIVE]` for them, to the owner as much as to anyone else. Supabase
+> separately states that the database password is not viewable after creation.
+> So on 8 December 2026 there was no way in through either the database or the
+> admin, and resetting the Supabase password would have broken the running
+> site until a new value was in Vercel and redeployed.
+>
+> The way through is the **Supabase dashboard's SQL Editor**, which
+> authenticates with the dashboard session and needs no stored credential.
+> Project `afro-beach-mtl`, ref `qcpzxywgzrqnvcfqoprp`, region `eu-west-1`.
+>
+> Two traps when driving it: the tables are Prisma's, so every identifier is
+> quoted and case-sensitive (`"BoothPackage"`, `"priceGhsMinor"`), and `id` and
+> `updatedAt` have no database default because Prisma supplies them — raw SQL
+> must pass `gen_random_uuid()::text` and `now()` itself. Write accented names
+> as unicode escapes (`U&'Belaire Ros\00E9'`) rather than typing the character,
+> so nothing depends on how the text reached the editor.
+
 Any managed Postgres — Supabase, Neon, RDS. Apply the schema:
 
 ```powershell

@@ -27,8 +27,11 @@
  *   # write it
  *   node --import tsx scripts/dev/apply-booth-pricing.ts --apply
  *
- * DATABASE_URL decides which database that is. Point it at production only
- * when you mean to change production.
+ * DIRECT_DATABASE_URL, or DATABASE_URL if that is absent, decides which
+ * database that is. Point one at production only when you mean to change
+ * production; the script prints the host it reached before it does anything,
+ * so a run against the wrong database is visible in its first line rather
+ * than discovered afterwards.
  */
 import { PrismaClient } from '@prisma/client';
 
@@ -93,7 +96,33 @@ const CATALOGUE: Record<string, { category: string; volumeMl: number }> = {
 };
 
 const apply = process.argv.includes('--apply');
-const db = new PrismaClient({ datasources: { db: { url: process.env.DATABASE_URL! } } });
+
+/**
+ * DIRECT_DATABASE_URL first, the same way migrations take it.
+ *
+ * On Supabase, DATABASE_URL is the Supavisor *transaction* pooler on 6543,
+ * which hands a different backend connection to each statement and so cannot
+ * hold an interactive transaction open — and the bottle list below is
+ * rewritten inside one. DIRECT_DATABASE_URL is the session pooler on 5432,
+ * which can. Pull both (`vercel env pull`) and this picks the right one
+ * without anyone having to think about it.
+ */
+const url = process.env.DIRECT_DATABASE_URL ?? process.env.DATABASE_URL;
+if (!url) {
+  console.error(
+    'No DIRECT_DATABASE_URL or DATABASE_URL in the environment. Point one at the database you mean to change.',
+  );
+  process.exit(1);
+}
+if (new URL(url).port === '6543') {
+  console.error(
+    'That is the transaction pooler on port 6543, which cannot hold the transaction this script needs. Use the session pooler on 5432 — DIRECT_DATABASE_URL.',
+  );
+  process.exit(1);
+}
+console.log(`Database: ${new URL(url).hostname}:${new URL(url).port}\n`);
+
+const db = new PrismaClient({ datasources: { db: { url } } });
 
 const money = (minor: number) => (minor / 100).toLocaleString('en-US');
 
