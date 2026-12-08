@@ -80,40 +80,41 @@ oversell tests mean anything.
 
 ### 1. Database
 
-> ## ⚠ THIS PROJECT CANNOT CURRENTLY BE REDEPLOYED (8 December 2026)
+> **The database URL was lost once, on 8 December 2026.** Both
+> `DATABASE_URL` and `DIRECT_DATABASE_URL` had been marked **Sensitive** in
+> Vercel, which makes a variable write-only: `vercel env pull` returns the
+> string `[SENSITIVE]` to the owner as much as to anyone else, and Supabase
+> does not show a database password after creation. So the project held a
+> connection string nobody could read and nobody could reconstruct.
 >
-> The Vercel project holds **no database URL at all** — not `DATABASE_URL`,
-> not `POSTGRES_PRISMA_URL`, not `POSTGRES_URL`, which are the three names
-> `src/lib/db/client.ts` accepts. `vercel env ls production` lists eight
-> variables and none of them is a connection string.
->
-> The live site works anyway, because Vercel resolves environment variables
-> when a deployment is **built**, and the running deployment was built while a
-> value still existed. It is a bottle with the cork in. **The next deployment
-> takes the site down**: a production deploy on 8 December returned
+> The live site kept working regardless, because Vercel resolves environment
+> variables when a deployment is **built**, and the running deployment had been
+> built while a readable value still existed. A bottle with the cork in. The
+> next production deploy took the site down with
 > `PrismaClientInitializationError` on every page and had to be rolled back by
 > promoting the previous build.
 >
-> Restoring it needs a connection string, which needs the Supabase database
-> password, which nobody has and Supabase will not show after creation. So the
-> repair is a planned operation with a few minutes of downtime, in this order:
+> The repair was to reset the Supabase password — which breaks the running
+> deployment the moment it happens — and add both variables again, this time
+> **not** marked Sensitive. Expect several minutes of downtime and do not start
+> it without the time to finish.
 >
-> 1. Supabase → Settings → Database → **Reset database password**. This breaks
->    the running deployment the moment it happens, because its baked-in URL
->    carries the old password. Expect the site to be down from here.
-> 2. Add **both** to Vercel, production scope: `DATABASE_URL` as the
->    transaction pooler on **6543** (what the serverless app uses), and
->    `DIRECT_DATABASE_URL` as the session pooler on **5432** (migrations and
->    scripts, which transaction mode cannot run).
-> 3. `npx vercel --prod` and confirm the homepage returns 200.
+> Two lessons worth keeping:
 >
-> Do not start this without the time to finish it. Do not mark either variable
-> **Sensitive** unless you have stored the value somewhere else first — that
-> flag is what made both of these unreadable and unrecoverable in the first
-> place.
+> - **Do not mark a variable Sensitive unless the value is stored somewhere you
+>   can still get at it.** That flag is what turned a configuration change into
+>   a password reset and an outage.
+> - **`DATABASE_URL` on port 6543 needs `?pgbouncer=true&connection_limit=1`.**
+>   The value added during the repair omitted it, every query failed with
+>   `42P05: prepared statement "s0" already exists`, and the site returned 500
+>   on every page a second time — an error that reads like an application bug
+>   and is not one. `src/lib/db/client.ts` now adds both parameters itself when
+>   they are missing, so this particular mistake can no longer take the site
+>   down; the note is here because the pooler's behaviour is worth knowing
+>   before the next person writes a connection string by hand.
 
 > **Reaching the production database when you have no password.** Both
-> `DIRECT_DATABASE_URL` and `ADMIN_INITIAL_PASSWORD` are marked **Sensitive**
+> `DIRECT_DATABASE_URL` and `ADMIN_INITIAL_PASSWORD` were marked **Sensitive**
 > in Vercel, which makes them write-only: `vercel env pull` returns the string
 > `[SENSITIVE]` for them, to the owner as much as to anyone else. Supabase
 > separately states that the database password is not viewable after creation.

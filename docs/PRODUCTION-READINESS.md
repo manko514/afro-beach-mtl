@@ -98,6 +98,14 @@ flyer in circulation disagrees with the document on two of them:
   slug. The document still calls the first and third packages by their old
   names, No Days Off and Bombele; the flyer renamed them. The renames stand.
 
+Until a corrected flyer arrives, the live homepage says both figures at once:
+the package cards carry the document’s prices, while the alt text of the flyer
+image describes what the artwork prints — GHC 60,000 and USD 1,666. That is not
+a defect to patch. Alt text stands in for the picture, and writing the correct
+prices there would describe an image that does not exist; a reader using a
+screen reader would be told the flyer says something it does not. The fix is a
+new flyer.
+
 The implied rate is exactly 12.00 GH₵ to US$1 on all three, which is the rate
 the document states. It is stored as derived, not quoted — confirm the rate the
 organisers intend to display.
