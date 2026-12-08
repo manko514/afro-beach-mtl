@@ -73,24 +73,49 @@ Checked in a browser against a real Postgres, not merely implemented:
 
 ### 1. The approved package schedule
 
-The three packages are seeded from the reference mock-up and the brief's note on
-Bombele, and are marked **provisional**:
+The three packages now follow the organisers' **booth booking system of
+7 December 2026**, which supersedes both the reference mock-up and the
+booths-packages flyer of 5 December. All three are still marked
+**provisional**, so none can be sold.
 
-| | Akwaaba | Dimples | Bombele |
+| | The Hype (`akwaaba`) | Dimples After Dark (`dimples`) | BHIM Royalty (`bombele`) |
 | --- | --- | --- | --- |
-| Price | US$1,250 / GH₵15,000 | US$2,917 / GH₵35,000 | US$5,000 / GH₵60,000 |
-| Guests | 3–5 | 5–8 | 8–12 |
-| Bottles | 3 | 6 | 8 |
-| Bottle selection | **not recorded** | **not recorded** | 2× Ace of Spades, 2× Don Julio 1942, 1× Clase Azul Reposado, 2× Belaire Rosé, 1× Moët & Chandon |
+| Price | GH₵20,000 / US$1,667 | GH₵35,000 / US$2,917 | GH₵70,000 / US$5,833 |
+| Seats | 3–6 | 5–8 | 8–12 |
+| Bottles | 4 | 6 | 8 |
+| Bottle selection | 1× Hennessy VSOP, 1× Casamigos Blanco, 2× Belaire Rosé | 1× Hennessy VSOP, 1× Casamigos Reposado, 2× Moët Nectar Rosé, 2× Belaire Rosé | 1× Ace of Spades Brut, 1× Clase Azul Reposado, 1× Casamigos Añejo, 1× Hennessy XO, 4× Moët Nectar Rosé |
 
-Akwaaba's and Dimples' bottle selections are not in the reference, so they are
-not in the database. The site says they are confirmed against the approved
-schedule rather than guessing. Confirm every figure on `/admin/packages` and
-tick the approval box.
+Three things changed on 7 December and are worth stating plainly, because the
+flyer in circulation disagrees with the document on two of them:
 
-Note the implied exchange rate: all three pairs give exactly 12.00 GH₵ to US$1.
-It is stored as derived, not quoted. Confirm the rate the organisers intend to
-display.
+* **BHIM Royalty rose to GH₵70,000**, from 60,000, and **Casamigos Añejo
+  replaced Don Julio 1942**. The flyer still prints the old figure and the old
+  bottle; the document is the later word and says so itself — "Flyer to
+  update". The flyer is the thing that has to change, not the database.
+* **The Hype is US$1,667**, where the flyer rounded 20,000 ÷ 12 down to
+  $1,666. The document's figure is used.
+* The names on the cards come from `src/lib/content/package-copy.ts`, keyed on
+  slug. The document still calls the first and third packages by their old
+  names, No Days Off and Bombele; the flyer renamed them. The renames stand.
+
+The implied rate is exactly 12.00 GH₵ to US$1 on all three, which is the rate
+the document states. It is stored as derived, not quoted — confirm the rate the
+organisers intend to display.
+
+**Prices are rows, not code, and that is deliberate.** `src/lib/orders/create.ts`
+computes every order total from the database row so the browser is never
+believed about a price; a figure overridden in a file would show a guest one
+number and record another. So the table above is what `scripts/seed.ts` writes
+into a database built from scratch, and a database that already exists — which
+includes production — is brought to it one of two ways:
+
+* on `/admin/packages`, by hand, which is also where approval is ticked; or
+* with `node --import tsx scripts/dev/apply-booth-pricing.ts --apply`, pointed
+  at the right `DATABASE_URL`. It prints a diff and writes nothing without
+  `--apply`, it is safe to run twice, and it does **not** touch approval:
+  granting a package the right to be sold stays a human decision. Verified
+  against a local database on 7 December 2026, including the case where the
+  row held the stale GH₵15,000.
 
 ### 2. Ticket prices
 
@@ -536,6 +561,41 @@ system's sales.
 `tickets@example.invalid`, `+233 00 000 0000` and a bare instagram.com link are
 placeholders visible in the footer and on confirmations.
 
+### 8. The two-way booking model — specified, not built, not agreed
+
+The booth booking system of 7 December 2026 is headed "Proposal for the
+partners", and its section 6 is a list of terms still "TO CONFIRM WITH ALORA,
+IN WRITING". Nothing from it is on the site beyond the figures in section 1
+above, and nothing more should go on until the organisers say it is agreed.
+What it asks for, so it is not lost:
+
+**Option 2, deposit and balance.** The guest pays the production's share now,
+non-refundable, and the balance — exactly Alora's bottle cost — before being
+seated. Per package: GH₵9,100 / GH₵10,900 on The Hype, GH₵17,200 / GH₵17,800
+on Dimples After Dark, GH₵27,200 / GH₵42,800 on BHIM Royalty.
+
+The data model is already shaped for this: `Order.isDeposit` and
+`balanceDueAt` exist and are unused. What does not exist is the split in
+checkout, the arrival time the table is held against, the release of a held
+table, or any of the figures above — the deposit amounts are a fourth and
+fifth money column per package, and there is nowhere to put them. Building it
+means a migration, not just a form.
+
+**Rules the document wants printed** (its section 3). The deposit is lost if
+plans change; the group confirms an arrival time and the table is held until
+that time plus 45 minutes; the balance is paid before being seated and no
+bottle is opened until the booth is paid in full; guests above the booth's
+seats each buy a ticket. These are policy text, which on this site means rows
+in `Policy` and the FAQ, both of which are already listed as unapproved above.
+
+**The gate fee** (its section 5). The fee at the main gate of the area is not
+the event, and every guest still needs an Afrobeach ticket or a booth booking,
+checked at Alora's own entrance. The document says this "has to be clear on
+the visuals and to the gate staff" — but its own section 6 asks Alora how much
+the fee is and whether ticket holders pay it. Publishing a number nobody has
+confirmed would be worse than publishing nothing, so the site says nothing
+about it yet.
+
 ## To review, not blocking
 
 - **Twelve FAQ answers** are unapproved. They state policy, so they should be
@@ -557,7 +617,9 @@ Each of these is a deliberate choice rather than an oversight.
 - **WhatsApp Business.** Needs an approved message template before anything can
   be sent. Environment variables are reserved.
 - **Deposit payments.** The data model carries `isDeposit` and `balanceDueAt`;
-  the checkout asks for the full amount only. Add it if the organisers want it.
+  the checkout asks for the full amount only. No longer merely optional — the
+  organisers specified it on 7 December 2026, with figures. It stays unbuilt
+  because the terms it depends on are not agreed with the venue. See blocker 8.
 - **The beach set-up.** A second seating area is planned and undesigned. See
   §3 — a contained addition when a drawing exists, not a redesign.
 - **Chasing unpaid holds.** Nothing emails or texts a customer whose hold is

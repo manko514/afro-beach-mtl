@@ -144,6 +144,10 @@ const BOTTLES: { name: string; category: string; volumeMl: number | null }[] = [
   { name: 'Casamigos Blanco', category: 'Tequila', volumeMl: 750 },
   { name: 'Casamigos Reposado', category: 'Tequila', volumeMl: 750 },
   { name: 'Moët Nectar Rosé', category: 'Champagne', volumeMl: 750 },
+  // Added 7 December 2026: it replaces Don Julio 1942 on BHIM Royalty. Don
+  // Julio stays in the catalogue — it is a real bottle on Alora's menu, and
+  // removing it would orphan any booth already sold against it.
+  { name: 'Casamigos Añejo', category: 'Tequila', volumeMl: 750 },
 ];
 
 const ARTISTS: {
@@ -416,7 +420,13 @@ async function main() {
       // Setting both ends to 6 would print "6-6 guests" and break a
       // convention the other two already follow. The lower end of 3 was
       // never contradicted by anything, so it stands.
-      priceUsdMinor: 166_600,
+      //
+      // $1,667, not the $1,666 the flyer prints. The booth booking system of
+      // 7 December 2026 sets it out as 20,000 GHS / $1,667, and 20,000 / 12
+      // is 1,666.67: the document rounds up where the flyer rounded down. A
+      // dollar is nothing to a guest and everything to a reconciliation, so
+      // the newer document wins.
+      priceUsdMinor: 166_700,
       priceGhsMinor: 2_000_000,
       minGuests: 3,
       maxGuests: 6,
@@ -459,8 +469,16 @@ async function main() {
       subtitle: 'Signature VIP Booth',
       description:
         'The signature booth: premium position, eight bottles, dedicated service and express entry for your group.',
-      priceUsdMinor: 500_000,
-      priceGhsMinor: 6_000_000,
+      // Revised on 7 December 2026 by the booth booking system, from 60,000
+      // GHS: "Bombele is revised: 70,000 GHS (was 60,000), Casamigos Añejo
+      // replaces Don Julio 1942. Flyer to update."
+      //
+      // The booths-packages flyer still prints 60,000 and Don Julio, and the
+      // document itself says that flyer is the thing that has to change — so
+      // the document is the later word, not a contradiction of it. $5,833 is
+      // 70,000 at the same 12.0 GHS/USD as the other two.
+      priceUsdMinor: 583_300,
+      priceGhsMinor: 7_000_000,
       minGuests: 8,
       maxGuests: 12,
       bottleCount: 8,
@@ -478,7 +496,9 @@ async function main() {
       bottles: [
         { name: 'Ace of Spades Brut', quantity: 1 },
         { name: 'Clase Azul Reposado', quantity: 1 },
-        { name: 'Don Julio 1942', quantity: 1 },
+        // Casamigos Añejo in place of Don Julio 1942, per the booth booking
+        // system of 7 December 2026.
+        { name: 'Casamigos Añejo', quantity: 1 },
         { name: 'Hennessy XO', quantity: 1 },
         { name: 'Moët Nectar Rosé', quantity: 4 },
       ],
