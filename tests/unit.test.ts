@@ -5,6 +5,7 @@ import { assertPasswordShape, hashPassword, verifyPassword } from '@/lib/auth/pa
 import { newOrderReference, orderAccessToken, verifyOrderAccessToken } from '@/lib/orders/reference';
 import { contentSecurityPolicy, securityHeaders } from '@/lib/security/headers';
 import { credentialToken, hashCredentialToken } from '@/lib/orders/credentials';
+import { poolerSafeUrl } from '@/lib/db/client';
 
 const SECRET = 'test-secret-0123456789abcdef0123456789abcdef';
 
@@ -172,5 +173,33 @@ describe('security headers', () => {
         'Strict-Transport-Security',
       ]),
     );
+  });
+});
+
+describe('connection string', () => {
+  const POOLER = 'postgresql://postgres.ref:pw@aws-1-eu-west-1.pooler.supabase.com';
+
+  it('adds the parameters the transaction pooler cannot work without', () => {
+    // Without these, every query fails with 42P05 and every page returns 500 —
+    // which is how production went down on 8 December 2026.
+    const fixed = new URL(poolerSafeUrl(`${POOLER}:6543/postgres`));
+    expect(fixed.searchParams.get('pgbouncer')).toBe('true');
+    expect(fixed.searchParams.get('connection_limit')).toBe('1');
+  });
+
+  it('leaves the session pooler and a local database alone', () => {
+    expect(poolerSafeUrl(`${POOLER}:5432/postgres`)).toBe(`${POOLER}:5432/postgres`);
+    expect(poolerSafeUrl('postgresql://postgres:postgres@127.0.0.1:5461/afro')).toBe(
+      'postgresql://postgres:postgres@127.0.0.1:5461/afro',
+    );
+  });
+
+  it('does not overwrite a deliberate choice already in the URL', () => {
+    const kept = poolerSafeUrl(`${POOLER}:6543/postgres?pgbouncer=true&connection_limit=5`);
+    expect(new URL(kept).searchParams.get('connection_limit')).toBe('5');
+  });
+
+  it('hands a string that is not a URL to Prisma rather than throwing', () => {
+    expect(poolerSafeUrl('not-a-url')).toBe('not-a-url');
   });
 });
