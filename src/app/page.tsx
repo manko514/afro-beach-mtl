@@ -97,9 +97,23 @@ export default async function HomePage() {
   // Artist banners keep their side rails and cards further down the page.
   const heroSlides: HeroSlide[] = [
     {
-      key: 'booth-packages-2026-12-05',
-      url: '/media/booth-packages-teal-1440x900-2026-12-07.jpg',
-      alt: 'Afro Beach MTL Africa booth packages: No Days Off, GHC 20,000 / USD 1,666 with 6 VIP tickets; Dimples After Dark, GHC 35,000 / USD 2,917 with 8 VIP tickets; Bombele, GHC 60,000 / USD 5,000 with 12 VIP tickets. 25 December 2026 at Alora Beach, Accra, Ghana. Table reservations: +233248527464.',
+      // Supplied 8 December 2026, and the first flyer to carry the renamed
+      // packages. It is 1672x941, so unlike the one it replaces it fills the
+      // 16:9 stage exactly instead of sitting between navy bands.
+      //
+      // Its figures for BHIM Royalty are the SUPERSEDED ones: GHC 60,000 and
+      // Don Julio 1942, where the booth booking system of 7 December says
+      // GHC 70,000 and Casamigos Añejo. The Hype's USD 1,666 is the rounded
+      // figure, where the document says 1,667. The package cards on this page
+      // carry the document. Do not reconcile the two by editing the alt text
+      // below: it describes the picture, and a screen-reader user would then
+      // be told the flyer says something it does not. It is the flyer that has
+      // to be reissued - see docs/PRODUCTION-READINESS.md, item 9 of the
+      // sign-off sheet.
+      key: 'booth-packages-2026-12-08',
+      url: '/media/booth-packages-green-1672x941-2026-12-08.webp',
+      alt:
+        'Afro Beach MTL Africa and Steelbull Entertainment booth packages. The Hype, GHC 20,000 / USD 1,666, 6 VIP tickets, 4 bottles: 1 Hennessy VSOP, 1 Casamigos Blanco, 2 Belaire Rosé. Dimples After Dark, GHC 35,000 / USD 2,917, 8 VIP tickets, 6 bottles: 1 Hennessy VSOP, 1 Casamigos Reposado, 2 Moët Nectar Rosé, 2 Belaire Rosé. BHIM Royalty, GHC 60,000 / USD 5,000, 12 VIP tickets, 8 bottles: 1 Ace of Spades, 1 Clase Azul, 1 Don Julio 1942, 1 Hennessy XO, 4 Moët Nectar Rosé. Each includes mixers and a dedicated server. Friday 25 December 2026 at Alora Beach, Accra, Ghana. Table reservations: +233248527464.',
       label: 'Booth packages and table reservations',
     },
     {
