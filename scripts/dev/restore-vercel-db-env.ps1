@@ -47,13 +47,21 @@ if ([string]::IsNullOrWhiteSpace($plain)) { throw 'No password entered; nothing 
 # cut the connection string in half.
 $enc = [uri]::EscapeDataString($plain)
 
+# The query string on 6543 is not optional. Supavisor in transaction mode
+# hands a different backend connection to each statement, so Prisma's prepared
+# statements collide and every query dies with
+#   42P05: prepared statement "s0" already exists
+# which is exactly how the first attempt at this failed. pgbouncer=true turns
+# prepared statements off; connection_limit=1 keeps a serverless instance from
+# opening a pool behind a pooler. The session pooler on 5432 holds one backend
+# per connection, so it needs neither.
 $targets = @(
-  @{ Name = 'DATABASE_URL';        Port = '6543'; What = 'transaction pooler, used by the app' },
-  @{ Name = 'DIRECT_DATABASE_URL'; Port = '5432'; What = 'session pooler, used by migrations' }
+  @{ Name = 'DATABASE_URL';        Port = '6543'; Query = '?pgbouncer=true&connection_limit=1'; What = 'transaction pooler, used by the app' },
+  @{ Name = 'DIRECT_DATABASE_URL'; Port = '5432'; Query = '';                                   What = 'session pooler, used by migrations' }
 )
 
 foreach ($t in $targets) {
-  $url = "postgresql://postgres.${ref}:${enc}@${host4}:$($t.Port)/postgres"
+  $url = "postgresql://postgres.${ref}:${enc}@${host4}:$($t.Port)/postgres$($t.Query)"
 
   # Remove first: `env add` on a name that already exists in the same scope
   # fails rather than replacing. A name that is not there makes this a no-op,
