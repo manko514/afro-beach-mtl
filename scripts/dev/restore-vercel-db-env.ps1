@@ -35,6 +35,16 @@ $ErrorActionPreference = 'Stop'
 $ref    = 'qcpzxywgzrqnvcfqoprp'
 $host4  = 'aws-1-eu-west-1.pooler.supabase.com'
 
+# Reach the API before asking for anything. A DNS blip once failed both the
+# remove and the add after the password had already been typed, which wasted
+# the entry and left the variables half-considered. Checking first costs a
+# second and makes the failure legible.
+Write-Host 'Checking the Vercel API is reachable...' -ForegroundColor DarkGray
+npx vercel whoami 2>&1 | Out-Null
+if ($LASTEXITCODE -ne 0) {
+  throw 'Cannot reach api.vercel.com. Check the connection and run this again; nothing was changed.'
+}
+
 Write-Host ''
 Write-Host 'Paste the NEW Supabase database password. It will not be shown.' -ForegroundColor Cyan
 $secure = Read-Host 'New database password' -AsSecureString
