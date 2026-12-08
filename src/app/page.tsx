@@ -108,20 +108,20 @@ export default async function HomePage() {
       alt: 'Afro Beach MTL Africa: 20 days to go. 25 December 2026 at Alora Beach, Accra, Ghana. Dial *714*11*90# or visit afrobeachgh.com for tickets.',
       label: '20 days to go',
     },
-    // The festival flyer is not here.
-    //
-    // It sets HEADLINER KWEKU SMOKE across the middle of the artwork in type
-    // a third of the poster high, and he came off the bill on 7 December
-    // 2026. The wording is part of the image, so there is no way to show the
-    // flyer and not show his name. Repainting the organisers' own artwork to
-    // read STONEBWOY is not this file's business either: that is their
-    // designer's work and their sign-off.
-    //
-    // So the slide is withdrawn until a flyer with the right headliner
-    // arrives, and the file stays in public/media so dropping the
-    // replacement in is all that is needed. Nothing is lost by its absence:
-    // the DJs it lists are on the lineup, and the dial code is in the
-    // payment instructions, the hero and the footer.
+    {
+      key: 'festival-poster-teal-2026-12-07',
+      // Rebuilt, not supplied. The organisers' own festival flyer headlines
+      // Kweku Smoke in type a third of the poster high, and he came off the
+      // bill on 7 December 2026, so the slide was withdrawn and then rebuilt
+      // on their instruction — see scripts/dev/make-festival-poster.py. The
+      // masthead and bottom bar are lifted from the booths flyer beside it in
+      // this carousel and the STONEBWOY wordmark from the supplied rail
+      // banner, so the only invented part is the middle band's typesetting.
+      // Replace it outright when their designer sends a real one.
+      url: '/media/festival-poster-teal-1440x900-2026-12-07.jpg',
+      alt: 'Afro Beach MTL Africa festival, Friday 25 December 2026 at Alora Beach, Accra, Ghana. Headliner Stonebwoy, official host Ogee The MC, with live DJ sets from DJ Dimples Nipple, DJ Vyrusky, DJ MC Viper and DJ Bella Worldwide. Dial *714*11*90# to purchase tickets. Table reservations: +233248527464.',
+      label: 'Festival lineup and tickets',
+    },
     ...(event.keyArtwork?.url
       ? [{
           key: event.keyArtwork.key,

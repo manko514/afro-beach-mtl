@@ -268,8 +268,15 @@ no layout work.
 live performance and DJ Dimple Nipple as international guest DJ. That is the
 organisers' own claim, published as supplied, exactly as the key artwork is —
 it is not a booking this site can vouch for. Kweku Smoke was billed as
-headliner until 7 December 2026 and came off the site that day; the festival
-flyer that names him is withdrawn from the hero until a replacement arrives.
+headliner until 7 December 2026 and came off the site that day.
+
+**Two images on the home page are not the organisers' own artwork**, and both
+say so where they are used. The lineup card's Stonebwoy poster is a silhouette
+built from his rail banner, and the festival slide was rebuilt around that
+banner's wordmark after the supplied flyer turned out to headline Kweku Smoke
+in type no edit could reach. Both are placeholders for artwork their designer
+has not sent yet, both are reproducible from a script in `scripts/dev/`, and
+both should be replaced outright rather than touched up.
 
 The lineup was seeded as *DJ Dimples Nipple* and was renamed to *DJ Dimple
 Nipple* on 2 December 2026 to match the banner, on the organisers' instruction.
