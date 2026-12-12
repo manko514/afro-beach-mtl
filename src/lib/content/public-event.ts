@@ -1,5 +1,6 @@
 import { ARTIST_OVERRIDES } from './artist-overrides';
 import { ARTIST_POSTERS } from './artist-posters';
+import { CONTACT_NUMBERS } from './contact-numbers';
 import { PACKAGE_COPY } from './package-copy';
 import { cache } from 'react';
 import {
@@ -157,6 +158,8 @@ export type PublicEvent = {
   supportEmail: string;
   supportPhone: string;
   whatsappNumber: string | null;
+  /** The flyer's second reservation line, for guests calling from Canada. */
+  canadaReservationsPhone: string | null;
   instagramUrl: string | null;
   holdMinutes: number;
   heroAsset: PublicAsset | null;
@@ -474,7 +477,10 @@ export const getPublicEvent = cache(async (): Promise<PublicEvent | null> => {
     minimumAge: event.minimumAge,
     supportEmail: event.supportEmail,
     supportPhone: event.supportPhone,
-    whatsappNumber: event.whatsappNumber,
+    // The file wins over the row: see contact-numbers.ts. A deploy ships the
+    // application, not the database.
+    whatsappNumber: CONTACT_NUMBERS.whatsapp ?? event.whatsappNumber,
+    canadaReservationsPhone: CONTACT_NUMBERS.canadaReservations,
     instagramUrl: event.instagramUrl,
     holdMinutes: event.holdMinutes,
     heroAsset: toAsset(event.heroAsset),

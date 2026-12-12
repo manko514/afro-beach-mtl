@@ -10,6 +10,7 @@ import { Photo } from '@/components/media/Photo';
 import { HeroCarousel, type HeroSlide } from '@/components/site/HeroCarousel';
 import { CountdownSlide } from '@/components/site/CountdownArtwork';
 import { countdownAlt, countdownCopy, daysUntilEvent } from '@/lib/countdown';
+import { dialable } from '@/lib/content/contact-numbers';
 import { SideBannerCards, SideBannerRail } from '@/components/site/SideBanner';
 import { HowToBuy } from '@/components/site/HowToBuy';
 import { MusicToggle } from '@/components/site/MusicToggle';
@@ -866,11 +867,26 @@ export default async function HomePage() {
                   <li>
                     <a
                       className="hover:text-white"
-                      href={`https://wa.me/${event.whatsappNumber.replace(/\D/g, '')}`}
+                      href={`https://wa.me/${dialable(event.whatsappNumber)}`}
                       target="_blank"
                       rel="noreferrer noopener"
                     >
-                      WhatsApp
+                      WhatsApp {event.whatsappNumber}
+                    </a>
+                  </li>
+                ) : null}
+                {/*
+                  The flyer advertises two reservation lines and the site
+                  carried only the Accra one, which left a Montreal guest with
+                  no number they could ring on a bill sold as Montreal x Accra.
+                */}
+                {event.canadaReservationsPhone ? (
+                  <li>
+                    <a
+                      className="hover:text-white"
+                      href={`tel:+${dialable(event.canadaReservationsPhone)}`}
+                    >
+                      Reservations from Canada: {event.canadaReservationsPhone}
                     </a>
                   </li>
                 ) : null}
