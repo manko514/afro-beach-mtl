@@ -4,6 +4,7 @@ import { EVENT_SLUG } from '@/lib/content/public-event';
 import { ActionButton, ActionForm, Check, Field } from '@/components/admin/ActionControls';
 import { AssetUpload } from '@/components/admin/AssetUpload';
 import { HeroPicker } from '@/components/admin/HeroPicker';
+import { specFor } from '@/lib/content/asset-specs';
 import { approveFaqs, updateAsset, updatePolicy } from '../actions';
 
 export const dynamic = 'force-dynamic';
@@ -95,8 +96,10 @@ export default async function AdminContentPage() {
                     {asset.status.toLowerCase()}
                   </span>
                 </div>
+                {/* specFor, not asset.requiredSpec: the live row can still
+                    hold a spec the stage has outgrown. See asset-specs.ts. */}
                 <p className="mt-2 max-w-prose text-xs leading-relaxed text-ink-muted">
-                  {asset.requiredSpec}
+                  {specFor(asset)}
                 </p>
 
                 <HeroPicker

@@ -194,15 +194,23 @@ placeholder standing in until one is supplied — and then the organisers' own
 key artwork, with nothing printed over it and the buttons beneath.
 
 **The artwork has a frame, and the frame is a target rather than a crop.**
-Artwork drawn three times as wide as it is tall — 2400 by 800 — fills the
-full width of the content column exactly as the photographic slide does.
-Artwork of any other shape is shown whole and centred instead, sized by height
-and capped at 24rem on a desktop, because cropping a flyer to a frame it was
-not drawn for is how a telephone number ends up half off the page.
+Artwork drawn 16:9 fills the stage exactly as the photographic slide does.
+Artwork of any other shape is shown whole and centred instead, because
+cropping a flyer to a frame it was not drawn for is how a telephone number
+ends up half off the page.
 
-The organisers supplied artwork drawn to that shape on 2 December 2026 — 2000
-by 667 — so it fills the frame, 1045 by 348 at a 1500px window, with nothing
-cropped and no code change needed.
+The stage is 16:9 — `aspect-[16/9]` in `HeroCarousel.tsx` — and its own pixel
+size is **1672 × 941**, which is what the register now asks for. Measured on
+13 December 2026: the stored `EVENT-KEY-ARTWORK-01` is 1672 × 941 WebP, 284 KB,
+and it renders 977 × 550 at a 1440px window with nothing cropped.
+
+This paragraph previously described a 3:1 frame of 2400 by 800, and the
+register asked for the same — true of the 2000 by 667 artwork supplied on
+2 December 2026, but not of the stage as it stands. The slider became a 16:9
+deck of four artworks, and 1672 × 941 is the size the other three are drawn
+to as well, the countdown plate included. The specs said 3:1 for ten days
+after the stage stopped being 3:1; a designer handed the old figure would have
+produced artwork a third as tall as the frame it had to fill.
 
 The first version of that banner printed `AFROBEACGH.COM`, missing an H. A
 corrected file reading `AFROBEACHGH.COM` was supplied the same day and

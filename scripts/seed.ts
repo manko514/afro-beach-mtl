@@ -48,7 +48,7 @@ const ASSETS: AssetSeed[] = [
     key: 'EVENT-KEY-ARTWORK-01',
     category: 'LOGO',
     requiredSpec:
-      'The event’s own key artwork, drawn as a full-width banner: 2400 by 800 (three times as wide as it is tall), at least 1600px wide. Shown across the top of the page with nothing printed over it, so whatever it says is what visitors read. Artwork of any other shape is shown whole and centred instead of being cropped to fit.',
+      'The event’s own key artwork, drawn 16:9 to fill the carousel stage exactly: at least 1672 × 941, which is the stage’s own pixel size. Shown across the top of the page with nothing printed over it, so whatever it says is what visitors read. Artwork of any other shape is shown whole and centred instead of being cropped to fit.',
   },
   {
     key: 'ARTIST-BANNER-STONEBWOY-01',

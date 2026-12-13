@@ -6,6 +6,7 @@ import { can } from '@/lib/auth/rbac';
 import { audit, clientIp } from '@/lib/security/audit';
 import { assertSameOrigin } from '@/lib/security/csrf';
 import { MAX_BYTES, MediaRejected, dimensionWarning, inspect } from '@/lib/media/inspect';
+import { specFor } from '@/lib/content/asset-specs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -114,7 +115,7 @@ export async function POST(
       height: inspection.height,
       checksum: inspection.checksum,
       url: `/media/${encodeURIComponent(asset.key)}/${inspection.checksum}`,
-      warning: dimensionWarning(inspection, asset.requiredSpec),
+      warning: dimensionWarning(inspection, specFor(asset)),
     });
   });
 }

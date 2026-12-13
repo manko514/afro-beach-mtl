@@ -69,7 +69,7 @@ That is enforced by a database constraint, not only by the form.
 | --- | --- | --- | --- |
 | `BRAND-LOGO-PRIMARY` | required | — | The original Afro Beach MTL Africa logo in its official colours. SVG preferred, otherwise transparent PNG at 1200px wide. Supplied by the organisers — this site must not redesign it. |
 | `BRAND-LOGO-REVERSED` | required | — | The same logo in a single-colour reversed (white) form, for the dark footer. SVG preferred. |
-| `EVENT-KEY-ARTWORK-01` | approved | uploaded | The event’s own key artwork, drawn as a full-width banner: 2400 by 800 (three times as wide as it is tall), at least 1600px wide. Shown across the top of the page with nothing printed over it, so whatever it says is what visitors read. Artwork of any other shape is shown whole and centred instead of being cropped to fit. |
+| `EVENT-KEY-ARTWORK-01` | approved | uploaded | The event’s own key artwork, drawn 16:9 to fill the carousel stage exactly: at least 1672 × 941, which is the stage’s own pixel size. Shown across the top of the page with nothing printed over it, so whatever it says is what visitors read. Artwork of any other shape is shown whole and centred instead of being cropped to fit. |
 
 ## Partners
 
