@@ -30,3 +30,36 @@ export const CONTACT_NUMBERS = {
 export function dialable(display: string): string {
   return display.replace(/\D/g, '');
 }
+
+/**
+ * Whether any contact detail on the page is still a stand-in.
+ *
+ * The footer used to carry a flat "contact details and policies above are
+ * placeholders" line. Once the real numbers went in, that line sat directly
+ * beneath them and undercut them — a guest who reads that the number is a
+ * placeholder has no reason to ring it.
+ *
+ * It is a test rather than a constant because the email and phone come from
+ * the Event row, not from this file, so a reseed can quietly put
+ * `tickets@example.invalid` back. If that happens the warning must return on
+ * its own; nobody will be watching the footer.
+ *
+ * Blocker 7 of docs/PRODUCTION-READINESS.md names the seeded stand-ins.
+ */
+export function hasPlaceholderContact(contact: {
+  supportEmail: string;
+  supportPhone: string;
+  whatsappNumber?: string | null;
+  instagramUrl?: string | null;
+}): boolean {
+  const digitsLookUnset = (value: string | null | undefined): boolean =>
+    typeof value === 'string' && /^0+$/.test(dialable(value).replace(/^233|^1/, ''));
+
+  return (
+    /example\.(invalid|com)$/i.test(contact.supportEmail) ||
+    digitsLookUnset(contact.supportPhone) ||
+    digitsLookUnset(contact.whatsappNumber) ||
+    // A bare profile-less link to the platform's front page is a stand-in.
+    /^https?:\/\/(www\.)?instagram\.com\/?$/i.test(contact.instagramUrl ?? 'none')
+  );
+}

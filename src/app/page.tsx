@@ -10,7 +10,7 @@ import { Photo } from '@/components/media/Photo';
 import { HeroCarousel, type HeroSlide } from '@/components/site/HeroCarousel';
 import { CountdownSlide } from '@/components/site/CountdownArtwork';
 import { countdownAlt, countdownCopy, daysUntilEvent } from '@/lib/countdown';
-import { dialable } from '@/lib/content/contact-numbers';
+import { dialable, hasPlaceholderContact } from '@/lib/content/contact-numbers';
 import { SideBannerCards, SideBannerRail } from '@/components/site/SideBanner';
 import { HowToBuy } from '@/components/site/HowToBuy';
 import { MusicToggle } from '@/components/site/MusicToggle';
@@ -924,9 +924,18 @@ export default async function HomePage() {
               &copy; {new Date(event.startsAt).getUTCFullYear()} Afro Beach MTL &times; Steelbull Synergy
               Inc. All rights reserved.
             </p>
+            {/*
+              This used to read "contact details and policies above are
+              placeholders". Once the real reservation numbers went in, that
+              sat underneath them and undercut them — a guest told the number
+              is a placeholder has no reason to ring it. The policies really
+              are drafts, so that half stays; the contact half returns on its
+              own if a reseed puts the stand-ins back.
+            */}
             <p className="text-white/45">
-              Contact details and policies above are placeholders until the organisers supply the final
-              versions.
+              {hasPlaceholderContact(event)
+                ? 'Contact details and policies above are placeholders until the organisers supply the final versions.'
+                : 'The policies above are drafts until the organisers supply the final versions.'}
             </p>
           </div>
         </div>

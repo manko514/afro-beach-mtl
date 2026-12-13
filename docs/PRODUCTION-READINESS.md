@@ -575,10 +575,31 @@ It must never be given booth inventory to sell: the guarantee that a booth
 cannot be sold twice is a database index here, and it cannot see another
 system's sales.
 
-### 7. Contact details
+### 7. Contact details — mostly cleared, with one soft spot
 
-`tickets@example.invalid`, `+233 00 000 0000` and a bare instagram.com link are
-placeholders visible in the footer and on confirmations.
+The footer now carries real details, checked on live on 13 December 2026:
+`groupmanko@gmail.com`, the Accra line `+233 24 852 7464`, the same number
+linked for WhatsApp, and `+1 (514) 566 6486` labelled as the Canadian
+reservation line. Both reservation numbers are on the flyer in circulation.
+
+The two reservation numbers ship as files, in
+`src/lib/content/contact-numbers.ts`. **The support email and support phone do
+not** — they live only on the live Event row, replaced by hand at some point
+after the seed. A `prisma db seed` against production would put
+`tickets@example.invalid` and `+233 00 000 0000` straight back, and no deploy
+would notice. That is the remaining risk in this section.
+
+Because of it, the footer disclaimer is a test rather than a sentence:
+`hasPlaceholderContact()` inspects the details actually being rendered, and
+the stronger "contact details and policies are placeholders" wording returns
+on its own if the stand-ins reappear. Otherwise the footer limits itself to
+the policies, which genuinely are drafts — see section 5. Covered by
+`tests/contact-numbers.test.ts`, which asserts each stand-in is caught
+separately rather than only as a set.
+
+No Instagram link renders at all: `instagramUrl` is null on live, so the bare
+instagram.com link noted here previously is gone. A real profile URL would
+render and pass the check; a bare one would still be caught.
 
 ### 8. The two-way booking model — specified, not built, not agreed
 
