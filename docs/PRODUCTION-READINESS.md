@@ -322,13 +322,40 @@ organisers' own claim, published as supplied, exactly as the key artwork is —
 it is not a booking this site can vouch for. Kweku Smoke was billed as
 headliner until 7 December 2026 and came off the site that day.
 
-**Two images on the home page are not the organisers' own artwork**, and both
-say so where they are used. The lineup card's Stonebwoy poster is a silhouette
-built from his rail banner, and the festival slide was rebuilt around that
-banner's wordmark after the supplied flyer turned out to headline Kweku Smoke
-in type no edit could reach. Both are placeholders for artwork their designer
-has not sent yet, both are reproducible from a script in `scripts/dev/`, and
-both should be replaced outright rather than touched up.
+**Three images on the home page are not the organisers' own artwork**, and all
+three say so where they are used. The lineup card's Stonebwoy poster is a
+silhouette built from his rail banner; the festival slide was rebuilt around
+that banner's wordmark after the supplied flyer turned out to headline Kweku
+Smoke in type no edit could reach; and the key artwork slide is the Ogee The MC
+banner described below. All three are placeholders for artwork their designer
+has not sent yet, all three are reproducible from a script in `scripts/dev/`,
+and all three should be replaced outright rather than touched up.
+
+**The key artwork was redrawn on 13 December 2026.** What the organisers
+uploaded was a neon pink and cyan banner naming Ogee The MC as host — the only
+piece of the campaign in that palette, against the dark green and gold of the
+Detty December Special Edition everywhere else. The owner saw it on the live
+site, asked for it to be removed or redrawn in the approved design, and chose
+redrawn.
+
+`scripts/dev/make-ogee-banner.py` builds the replacement at 1672 x 941 from the
+approved poster of 8 December 2026 and from nothing else, so every mark on it
+is one the organisers have already signed off: the Afro Beach lockup, the DETTY
+DECEMBER badge, the date and venue line, the dial bar, the reservations pill
+and the sponsor row are lifted whole, and Ogee is cut from the same sheet.
+Only HOSTED BY and OGEE THE MC are set, in Segoe UI Black Italic, because on
+the poster they lie across his chest and cannot be lifted. **The arrangement is
+ours and the parts are theirs** — which makes it a stand-in of the same kind as
+the festival slide, not finished design.
+
+It ships as a file, `src/lib/content/key-artwork.ts`, because the pink artwork
+is a database row and a deploy cannot change a row. The row is still read, so
+deleting that file returns the site to whatever the organisers have uploaded.
+Two traps are recorded in the script for whoever rebuilds it: a Gaussian blur
+does not destroy display type, so the ground is downsampled to 42px wide
+instead; and the figure must be cut BETWEEN the poster's own type bands
+(SPECIAL EDITION ends at y 331, HOSTED BY starts at 844) or they come along
+and reappear as ghost lettering across the banner.
 
 The lineup was seeded as *DJ Dimples Nipple* and was renamed to *DJ Dimple
 Nipple* on 2 December 2026 to match the banner, on the organisers' instruction.

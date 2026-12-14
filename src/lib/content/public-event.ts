@@ -1,6 +1,7 @@
 import { ARTIST_OVERRIDES } from './artist-overrides';
 import { ARTIST_POSTERS } from './artist-posters';
 import { CONTACT_NUMBERS } from './contact-numbers';
+import { KEY_ARTWORK_OVERRIDE } from './key-artwork';
 import { PACKAGE_COPY } from './package-copy';
 import { cache } from 'react';
 import {
@@ -520,10 +521,13 @@ export const getPublicEvent = cache(async (): Promise<PublicEvent | null> => {
           },
         ];
       }),
+    // The override wins outright: the row still holds the pink artwork the
+    // owner asked us to drop on 13 December 2026, and a deploy cannot change
+    // a row. See key-artwork.ts. The row is still read so that clearing the
+    // override returns the site to whatever the organisers have uploaded.
     keyArtwork:
-      keyArtworkRow && keyArtworkRow.id !== event.heroAssetId
-        ? toAsset(keyArtworkRow)
-        : null,
+      KEY_ARTWORK_OVERRIDE ??
+      (keyArtworkRow && keyArtworkRow.id !== event.heroAssetId ? toAsset(keyArtworkRow) : null),
     floorPlanAsset: toAsset(event.floorPlanAsset),
     // Only an approved plan is served publicly, so only an approved plan is
     // offered to the seating map — otherwise it would ask for an image the
