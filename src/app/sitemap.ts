@@ -9,18 +9,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (process.env.NEXT_PUBLIC_ALLOW_INDEXING !== 'true') return [];
 
   const db = getPrisma();
-  const event = await db.event.findUnique({ where: { slug: EVENT_SLUG }, select: { id: true, updatedAt: true } });
-  const policies = event
-    ? await db.policy.findMany({ where: { eventId: event.id }, select: { slug: true, updatedAt: true } })
-    : [];
+  const event = await db.event.findUnique({ where: { slug: EVENT_SLUG }, select: { updatedAt: true } });
 
+  // The legal pages are deliberately NOT listed. Each one sets
+  // robots: { index: false } of its own, because every policy is still a
+  // draft (readiness section 5), and a sitemap that submits noindex URLs
+  // earns "Submitted URL marked noindex" errors in Search Console against
+  // every one of them — the first report the owner will ever look at, filled
+  // with failures we caused ourselves.
+  //
+  // List them here the day the policies stop being drafts AND the noindex in
+  // legal/[slug]/page.tsx comes off. The two have to move together.
   return [
     { url: siteUrl, lastModified: event?.updatedAt ?? new Date(), changeFrequency: 'weekly', priority: 1 },
-    ...policies.map((policy) => ({
-      url: `${siteUrl}/legal/${policy.slug}`,
-      lastModified: policy.updatedAt,
-      changeFrequency: 'monthly' as const,
-      priority: 0.3,
-    })),
   ];
 }

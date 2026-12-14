@@ -35,6 +35,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `${event.name} — ${formatDate(event.startsAt)}, ${event.venueName}, ${event.venueCity}`,
     description: `${event.tagline} An international beach experience at ${event.venueName}, ${event.venueCity}.`,
+    // Set here rather than in the root layout, because a canonical in the
+    // layout is inherited by every page that does not set its own — the legal
+    // pages would then each declare the homepage as their canonical, which is
+    // a worse error than having none. Relative, so metadataBase resolves it
+    // against NEXT_PUBLIC_SITE_URL and it follows the domain rather than
+    // hardcoding it.
+    //
+    // The site answers on afrobeachgh.com, www.afrobeachgh.com and
+    // afro-beach-mtl.vercel.app. This is what tells a search engine which of
+    // the three is the real one.
+    alternates: { canonical: '/' },
   };
 }
 

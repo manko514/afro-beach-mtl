@@ -19,7 +19,15 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const policy = await loadPolicy(slug);
-  return { title: policy?.title ?? 'Policy', robots: { index: false, follow: false } };
+  // Still noindex: every policy is a DRAFT until the organisers supply final
+  // text (readiness section 5), and a draft refund policy in search results is
+  // a commercial problem. The canonical is set anyway so that a link shared to
+  // one of these resolves to a single address rather than three.
+  return {
+    title: policy?.title ?? 'Policy',
+    robots: { index: false, follow: false },
+    alternates: { canonical: `/legal/${slug}` },
+  };
 }
 
 export default async function PolicyPage({ params }: { params: Promise<{ slug: string }> }) {
