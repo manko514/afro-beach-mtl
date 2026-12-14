@@ -32,9 +32,38 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata(): Promise<Metadata> {
   const event = await getPublicEvent();
   if (!event) return {};
+  // Aligned to the commercial cluster now that the site is open to search.
+  // The old title led with the brand and buried the city, so it could only
+  // ever be found by someone who already knew the name — which is the one
+  // audience that does not need search.
+  //
+  // Built from the record rather than written out, so it follows the bill: if
+  // the headliner changes, as it did on 7 December 2026, the title changes
+  // with them instead of advertising someone who is no longer playing.
+  //
+  // The root layout's title template does NOT apply here. A template only
+  // decorates titles from CHILD segments, and app/page.tsx is the same
+  // segment as app/layout.tsx, so this string is the whole <title> — verified
+  // on the live page, which carries no " · Afro Beach MTL Africa" suffix.
+  const headliner = event.artists.find((artist) => artist.role === 'HEADLINE_PERFORMANCE');
+  // "Alora Beach Resort" costs seven characters that push the title past the
+  // ~60 Google shows. The short form is what the flyers print anyway.
+  const shortVenue = event.venueName.replace(/\s+Resort$/i, '');
+  const title = headliner
+    ? `Afro Beach Ghana 2026 | ${headliner.name} Live at ${shortVenue}`
+    : `Afro Beach Ghana 2026 | ${shortVenue}, ${event.venueCity}`;
+
+  // The brief's own description ends "dial 71411*90#", which is missing its
+  // leading *714* and would print a code that does not dial. The code comes
+  // from the record instead, and is omitted entirely if the record has none.
+  const dial = event.ussdCode ? ` Tickets online or dial ${event.ussdCode}.` : '';
+  const description = headliner
+    ? `Detty December on Christmas Day: ${headliner.name} live at ${event.venueName}, ${event.venueCity}, ${formatDate(event.startsAt)}.${dial}`
+    : `Detty December on Christmas Day at ${event.venueName}, ${event.venueCity}, ${formatDate(event.startsAt)}.${dial}`;
+
   return {
-    title: `${event.name} — ${formatDate(event.startsAt)}, ${event.venueName}, ${event.venueCity}`,
-    description: `${event.tagline} An international beach experience at ${event.venueName}, ${event.venueCity}.`,
+    title,
+    description,
     // Set here rather than in the root layout, because a canonical in the
     // layout is inherited by every page that does not set its own — the legal
     // pages would then each declare the homepage as their canonical, which is
@@ -199,9 +228,31 @@ export default async function HomePage() {
   // Event structured data. Offers are included only for packages the
   // organisers have approved — publishing a provisional price as a machine
   // readable offer is how a wrong figure ends up in a search result.
+  // Absolute, because JSON-LD is not resolved against metadataBase the way
+  // the metadata helpers are — a relative URL here is simply wrong.
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3065';
+  const absolute = (path: string): string => new URL(path, siteUrl).toString();
+
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'MusicEvent',
+    // An @id gives the event a stable identity that a future /events/ page,
+    // an artist page or a breadcrumb can point at instead of describing the
+    // same event a second time and leaving Google to guess they are one thing.
+    '@id': `${siteUrl}/#event`,
+    // Without url, nothing in the graph says which page IS the event.
+    url: siteUrl,
+    // Google uses these for the artwork beside an event result. All three are
+    // already published on this page, so nothing new is exposed.
+    image: [
+      absolute('/media/festival-poster-teal-1440x900-2026-12-07.jpg'),
+      absolute('/media/ogee-banner-green-1672x941-2026-12-13.webp'),
+      absolute('/media/booth-packages-green-1672x941-2026-12-08.webp'),
+    ],
+    // Both verifiable from the page itself: tickets are sold, and the Age
+    // restrictions answer states "Entry is 18 and over." Neither is inferred.
+    isAccessibleForFree: false,
+    typicalAgeRange: '18+',
     name: event.name,
     description: `${event.tagline} An international beach experience at ${event.venueName}.`,
     startDate: event.startsAt,
@@ -286,7 +337,27 @@ export default async function HomePage() {
                 eyebrow={`Montréal × ${event.venueCity}`}
                 title={
                   <>
-                    <span className="sr-only">{event.name}. </span>Christmas on the coast.
+                    {/*
+                      The visible headline is brand copy and is NOT changed —
+                      it reads "Christmas on the coast." exactly as before.
+                      This span is the heading's accessible name, which already
+                      carried the event name because the visible line alone
+                      says nothing about what the page is; it now carries the
+                      city and date too, so the <h1> finally states where and
+                      when.
+
+                      This is not hidden keyword text, and the distinction
+                      matters because the brief forbids that outright: every
+                      fact here is printed visibly immediately below, in the
+                      meta line that reads "25 December 2026 · Alora Beach
+                      Resort". Nothing is said to a crawler that is not said to
+                      a reader. Keep it that way — if these ever diverge from
+                      the visible copy, this becomes cloaking.
+                    */}
+                    <span className="sr-only">
+                      {event.name}, {event.venueCity}, {eventDate}.{' '}
+                    </span>
+                    Christmas on the coast.
                   </>
                 }
                 meta={`${eventDate} · ${event.venueName}`}
