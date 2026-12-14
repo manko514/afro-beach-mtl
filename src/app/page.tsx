@@ -134,6 +134,22 @@ export default async function HomePage() {
         }]
       : []),
     {
+      // Supplied by the organisers on 13 December 2026, drawn 1672x941 — the
+      // stage exactly — so it fills it with nothing cropped and no code
+      // change needed. Published as supplied: their artwork, their billing,
+      // their spelling. The alt text below describes this picture and nothing
+      // else, so a screen-reader user is told what is actually on it.
+      key: 'dj-mohtorious-banner-2026-12-13',
+      url: '/media/dj-mohtorious-banner-1672x941-2026-12-13.webp',
+      alt:
+        'Afro Beach MTL × Steelbull Entertainment present Afro Beach MTL Africa. ' +
+        'Live DJ set by DJ Mohtorious. Music, culture, beach life. ' +
+        'Friday 25 December 2026 at Alora Beach, Accra, Ghana. ' +
+        'Dial *714*11*90# to purchase tickets, or visit afrobeachgh.com. ' +
+        'For table reservations: +233 24 852 7464.',
+      label: 'DJ Mohtorious, live DJ set',
+    },
+    {
       key: 'festival-poster-teal-2026-12-07',
       // Rebuilt, not supplied. The organisers' own festival flyer headlines
       // Kweku Smoke in type a third of the poster high, and he came off the
