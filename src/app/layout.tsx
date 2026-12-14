@@ -1,5 +1,21 @@
 import type { Metadata, Viewport } from 'next';
-import { Anton, Bodoni_Moda, Inter, Manrope, Poppins } from 'next/font/google';
+import localFont from 'next/font/local';
+
+/*
+  SELF-HOSTED, not substituted. These are the same five families at the same
+  weights that next/font/google served until 14 December 2026; only the server
+  changed. The brief forbids changing the brand's typefaces and this does not.
+
+  Why: next/font/google downloads every face from Google AT BUILD TIME, which
+  made a third party a hard dependency of our deploys. It failed twice in two
+  days — 13 and 14 December 2026 — with Turbopack unable to resolve the font
+  module and the production build dying on 16 errors. Both times a plain retry
+  fixed it, which is the worst kind of failure: intermittent, and unrelated to
+  whatever was being shipped.
+
+  The files are in ./fonts, fetched by scripts/dev/fetch-fonts.py, licensed
+  under the OFL or Apache 2.0 — see ./fonts/LICENSES.md.
+*/
 import './globals.css';
 
 /*
@@ -10,11 +26,15 @@ import './globals.css';
   licensed family by replacing this import once a licence exists —
   see docs/ASSET-REGISTER.md, entry BRAND-FONT-01.
 */
-const inter = Inter({
-  subsets: ['latin'],
+const inter = localFont({
+  src: [
+    { path: './fonts/Inter-400.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/Inter-500.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/Inter-600.woff2', weight: '600', style: 'normal' },
+    { path: './fonts/Inter-700.woff2', weight: '700', style: 'normal' },
+  ],
   display: 'swap',
   variable: '--font-inter',
-  weight: ['400', '500', '600', '700'],
 });
 
 /*
@@ -23,11 +43,14 @@ const inter = Inter({
   families and no more — Manrope above, Inter for everything a visitor
   actually reads.
 */
-const manrope = Manrope({
-  subsets: ['latin'],
+const manrope = localFont({
+  src: [
+    { path: './fonts/Manrope-600.woff2', weight: '600', style: 'normal' },
+    { path: './fonts/Manrope-700.woff2', weight: '700', style: 'normal' },
+    { path: './fonts/Manrope-800.woff2', weight: '800', style: 'normal' },
+  ],
   display: 'swap',
   variable: '--font-manrope',
-  weight: ['600', '700', '800'],
 });
 
 /*
@@ -37,18 +60,20 @@ const manrope = Manrope({
   uses Manrope at its heaviest, so it costs nothing extra. Neither is used
   anywhere else on the site.
 */
-const bodoni = Bodoni_Moda({
-  subsets: ['latin'],
+const bodoni = localFont({
+  src: [
+    { path: './fonts/BodoniModa-500.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/BodoniModa-700.woff2', weight: '700', style: 'normal' },
+    { path: './fonts/BodoniModa-500italic.woff2', weight: '500', style: 'italic' },
+    { path: './fonts/BodoniModa-700italic.woff2', weight: '700', style: 'italic' },
+  ],
   display: 'swap',
-  style: ['normal', 'italic'],
-  weight: ['500', '700'],
   variable: '--font-serif-display',
 });
 
-const anton = Anton({
-  subsets: ['latin'],
+const anton = localFont({
+  src: [{ path: './fonts/Anton-400.woff2', weight: '400', style: 'normal' }],
   display: 'swap',
-  weight: '400',
   variable: '--font-condensed',
 });
 
@@ -63,10 +88,9 @@ const anton = Anton({
   site may use it: a third text face in the running copy would be a
   regression, not a feature.
 */
-const poppins = Poppins({
-  subsets: ['latin'],
+const poppins = localFont({
+  src: [{ path: './fonts/Poppins-700.woff2', weight: '700', style: 'normal' }],
   display: 'swap',
-  weight: ['700'],
   variable: '--font-poster',
 });
 
